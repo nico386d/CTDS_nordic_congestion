@@ -1,35 +1,49 @@
 # Nordic electricity congestion
 
-Preprocessing and k-means clustering for the DTU Computational Tools for Data
+Preprocessing, price attribution, frequent itemsets and clustering for the DTU Computational Tools for Data
 Science project. The analysis covers **30 October 2024–30 September 2026** across
 the 12 Nordic bidding zones.
 
 The project asks which transmission constraints contribute to zonal price
 differences and which recurring binding patterns describe congestion regimes.
-The current code prepares JAO/ENTSO-E data and clusters hours by their binding
-patterns. Price attribution is checked during preprocessing; itemset mining,
-graph clustering and battery/event studies are not implemented here.
+The code prepares JAO/ENTSO-E data, attributes prices to published constraints,
+mines frequent co-binding sets with Apriori, groups their lift graph with Louvain,
+and clusters hours with k-means. The optional battery LP and event study are not
+implemented; the Nord Pool system-price input for a congestion-free battery
+comparison is not present.
 
 ## Example results
 
-The included run selected **2 clusters** from 2–8 candidates using the lowest
-Davies–Bouldin score:
+The current run uses a physical-binding threshold of **absolute shadow price >
+1e-6 EUR/MWh**, excluding numerical values around 1e-9. Price reconstruction
+continues to use every nonzero value, including allocation constraints.
 
-| Cluster | Share of hours | Average binding elements |
-| --- | ---: | ---: |
-| 1 | 83.5% | 7.6 |
-| 2 | 16.5% | 48.3 |
+| Method | Current result |
+| --- | --- |
+| Price decomposition | Median beta1 0.999997; median reconstruction RMSE 0.177 EUR/MWh |
+| Apriori, support >= 0.005, sizes 1-5 | 4,348 frequent sets, including 569 groups of five; 4,540 rules |
+| Louvain, pair lift >= 2 | 8 multi-element communities plus 35 isolates; modularity 0.644 |
+| K-means, k = 2-8 tested | 8 selected within that range; silhouette 0.047, indicating weak separation |
 
-![Cluster occurrence and monthly shares](mothods/clustering/cluster_timeline.png)
+**Correction to the earlier run:** counting every tiny nonzero shadow price as a
+binding event inflated some baskets to 40-60 elements and produced an artificial
+two-group split. The numerical-noise cutoff reduces the maximum observed binding
+count to 15. See `mothods/frequent_itemsets/threshold_sensitivity.csv` for seven
+thresholds. Raw values and the price calculation have not been thresholded.
 
-These are exploratory groups, not established physical regimes. The shift near
-the October 2025 market-resolution change needs investigation before making
-claims about seasonal recurrence or causes. The PCA projection is only a display
-of clusters fitted in the full feature space.
+The corrected k-means choice is at the upper end of the tested range; it is not
+an established optimal number of physical regimes. Louvain communities also do
+not imply that all members bind at once: most full communities have zero hours
+of simultaneous binding of every member. Isolates are not separate proven
+bottlenecks. Treat these as exploratory market-inferred structure.
 
-More figures: [scores](mothods/clustering/cluster_scores.png),
-[PCA projection](mothods/clustering/cluster_projection.png),
-[element profiles](mothods/clustering/cluster_profiles.png).
+![Louvain co-binding communities](mothods/graph_clustering/communities.png)
+
+Figures: [itemsets](mothods/frequent_itemsets/higher_order_sets.png),
+[price validation](mothods/price_decomposition/price_validation.png),
+[k-means scores](mothods/clustering/cluster_scores.png),
+[timeline](mothods/clustering/cluster_timeline.png),
+[PCA projection](mothods/clustering/cluster_projection.png).
 
 ## Setup
 
@@ -98,7 +112,8 @@ JAO uses daily files, excluding the duplicate `_hourly` download cache. Historic
 names are resolved with Nordic RCC's mapping after checking inverse uniqueness.
 All nonzero shadow prices, including negatives and allocation constraints, are
 retained for price reconstruction. Physical binding groups use TSO and resolved
-element names and exclude monitoring entries. UTC alignment was checked against
+element names, exclude monitoring entries and numerical shadow-price noise. The
+1e-6 threshold affects binding analysis only, not price reconstruction. UTC alignment was checked against
 ENTSO-E prices; the example run has median reconstruction RMSE of 0.177 EUR/MWh,
 with larger residuals remaining.
 
@@ -107,6 +122,29 @@ observations; weekly storage is held forward for at most seven days. Unreported
 wind/solar types are not assumed zero. Load, wind and solar are MW; stored energy
 is MWh; prices are EUR/MWh. The September 2025 transition day has 30 timestamps;
 ordinary days have 24 or 96.
+
+## Run the project methods
+
+After preprocessing, run all four core analyses and their figures:
+
+```bash
+python mothods/run_methods.py
+```
+
+Or run a method separately:
+
+| Method | Command |
+| --- | --- |
+| Price decomposition | `python mothods/price_decomposition/price_decomposition.py` |
+| Frequent itemsets | `python mothods/frequent_itemsets/frequent_itemsets.py` |
+| Graph clustering (after itemsets) | `python mothods/graph_clustering/graph_clustering.py` |
+| Hour clustering | `python mothods/clustering/clustering.py` |
+
+Each method saves CSVs and PNGs beside its script. Support and attribution use
+interval durations, so the hourly/quarter-hourly transition does not overweight
+the later period. Apriori finds simultaneous sets before the graph method uses
+its frequent pair lift. This graph is not physical grid topology. Method-specific
+READMEs explain the output columns, assumptions and limits.
 
 ## Clustering and figures
 
@@ -122,8 +160,9 @@ across the hourly/quarter-hourly transition. Features share the same 0–1 scale
 rare elements are not amplified by standardization. Prices and environmental
 data do not determine the cluster assignments.
 
-Results are saved beside the script as `clusters.csv`, `scores.csv`, `summary.csv`
-and four PNG figures. Re-running replaces this example snapshot. Read the
+Results are saved beside the script as `clusters.csv`, `scores.csv`, `summary.csv`,
+`context.csv` and four PNG figures. Context reports mean prices/environmental
+measurements and their observed-hour counts by cluster; it is descriptive, not causal. Re-running replaces this example snapshot. Read the
 [method details](mothods/clustering/README.md) for score definitions and limitations.
 
 To redraw the figures without refitting:

@@ -19,6 +19,19 @@ def hourly_patterns(matrix, duration):
     return matrix.astype(float).mul(duration, axis=0).resample("h").sum()
 
 
+def save_context(assignments):
+    environment = pd.read_csv(DATA / "environment.csv", index_col="timestamp", parse_dates=["timestamp"])
+    prices = pd.read_csv(DATA / "prices.csv", index_col="timestamp", parse_dates=["timestamp"])
+    context = environment.join(prices.resample("h").mean().add_prefix("price_"))
+    rows = []
+    for cluster, group in assignments.groupby("cluster"):
+        for feature in context:
+            values = context.loc[group.index, feature]
+            rows.append({"cluster": cluster, "feature": feature, "mean": values.mean(),
+                         "observed_hours": int(values.notna().sum()), "total_cluster_hours": len(group)})
+    pd.DataFrame(rows).to_csv(HERE / "context.csv", index=False)
+
+
 def main():
     matrix = pd.read_csv(DATA / "binding_matrix.csv", index_col="timestamp", parse_dates=["timestamp"])
     intervals = pd.read_csv(DATA / "intervals.csv", index_col="timestamp", parse_dates=["timestamp"])
@@ -48,6 +61,7 @@ def main():
     labels = labels.map({old: new for new, old in enumerate(order, 1)})
     assignments = pd.DataFrame({"cluster": labels, "binding_elements": counts})
     assignments.to_csv(HERE / "clusters.csv")
+    save_context(assignments)
     pd.DataFrame(scores).to_csv(HERE / "scores.csv", index=False)
     summary = []
     for cluster, group in assignments.groupby("cluster"):

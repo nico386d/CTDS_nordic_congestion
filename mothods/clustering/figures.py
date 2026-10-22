@@ -95,6 +95,7 @@ def make_figures():
            yticks=np.arange(len(elements)), yticklabels=[fill(name, 62) for name in elements],
            title="Elements that most distinguish the clusters")
     ax.tick_params(axis="y", labelsize=8)
+    ax.tick_params(axis="x", labelrotation=35, labelsize=9)
     for row in range(len(elements)):
         for col in range(len(ids)):
             value = values[row, col]

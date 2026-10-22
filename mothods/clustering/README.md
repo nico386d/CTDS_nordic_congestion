@@ -23,13 +23,14 @@ lower Davies–Bouldin and higher silhouette generally indicate better separatio
 Cluster numbers run from the smallest to largest average number of binding
 elements. IDs are labels, not rankings of prices or severity.
 
-Only three result files are written, beside the script:
+Four result CSV files are written, beside the script:
 
 | File | Contents |
 | --- | --- |
 | `clusters.csv` | Each UTC hour's cluster and average number of binding elements |
 | `scores.csv` | Davies–Bouldin, silhouette and inertia for each tested k |
 | `summary.csv` | Cluster hours, percentage of time, average binding count and five most common elements |
+| `context.csv` | Mean prices/environmental values, available hours and total hours per cluster |
 
 The percentages beside top elements are their average fraction of time binding
 within the cluster. Average binding counts can be fractional after hourly
@@ -54,3 +55,9 @@ The PCA scatter is a two-dimensional projection, not the space used to fit
 k-means. The profile heatmap shows the 12 elements with the largest difference
 in average binding fraction between clusters. Monthly percentages use observed
 hours; the first project month is partial.
+
+The binding matrix now excludes absolute shadow prices <= 1e-6 EUR/MWh. This
+corrects numerical artifacts that drove the original two-cluster result. The
+corrected run chooses k=8 within 2-8, with silhouette 0.047; separation is weak and
+the boundary choice is not proof of an optimal regime count. The context table
+does not impute missing values and its means have feature-specific coverage.

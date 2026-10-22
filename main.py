@@ -10,6 +10,7 @@ DATA = ROOT / "data"
 OUTPUT = DATA / "processed"
 START = pd.Timestamp("2024-10-30", tz="UTC")
 END = pd.Timestamp("2026-10-01", tz="UTC")  # exclusive
+BINDING_THRESHOLD = 1e-6  # Ignore numerical shadow-price noise in physical binding only.
 ZONES = ["DK1", "DK2", "FI", "NO1", "NO2", "NO3", "NO4", "NO5", "SE1", "SE2", "SE3", "SE4"]
 JAO_COLUMNS = [
     "timestamp", "shadowPrice", "element_id", "cneName", "tso",
@@ -70,6 +71,13 @@ def physical_rows(df):
     return df.cnecType.eq("BRANCH") & ~monitoring
 
 
+def build_binding_matrix(jao, timeline, threshold=BINDING_THRESHOLD):
+    physical = jao.loc[jao.is_physical & jao.shadowPrice.abs().gt(threshold)]
+    if physical.empty:
+        return pd.DataFrame(index=timeline, dtype=bool)
+    return pd.crosstab(physical.timestamp, physical.element_id).gt(0).reindex(timeline, fill_value=False)
+
+
 def daily_coverage(intervals):
     """Summarize every observed interval, including zero-binding intervals."""
     daily = intervals.reset_index()
@@ -127,8 +135,7 @@ def prepare_jao(data, output):
     element = jao.cneName.replace("", pd.NA).fillna(jao.cneEic.replace("", pd.NA)).fillna(jao.cnecName)
     jao["element_id"] = jao.tso.fillna("UNSPECIFIED") + "|" + element
     jao[JAO_COLUMNS].to_csv(output / "jao.csv", index=False)
-    physical = jao.loc[jao.is_physical]
-    matrix = pd.crosstab(physical.timestamp, physical.element_id).gt(0).reindex(timeline.index, fill_value=False)
+    matrix = build_binding_matrix(jao, timeline.index)
     matrix.to_csv(output / "binding_matrix.csv")
     timeline["binding_elements"] = matrix.sum(axis=1)
     duration = timeline.index.to_series().shift(-1).sub(timeline.index.to_series()).dt.total_seconds() / 3600
