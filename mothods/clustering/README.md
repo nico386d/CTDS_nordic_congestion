@@ -1,10 +1,7 @@
 # Congestion clustering
 
-Run from the `nordic_congestion` project folder:
-
-```powershell
-.\.venv\Scripts\python.exe mothods\clustering\clustering.py
-```
+Run [clustering.ipynb](clustering.ipynb) from top to bottom with the project's
+Python kernel.
 
 This uses **k-means**, one of the Week 6 methods, on physical-element binding
 patterns. It groups **hours**, not grid elements. Inputs are
@@ -23,7 +20,7 @@ lower Davies–Bouldin and higher silhouette generally indicate better separatio
 Cluster numbers run from the smallest to largest average number of binding
 elements. IDs are labels, not rankings of prices or severity.
 
-Four result CSV files are written, beside the script:
+Four result CSV files are written, beside the notebook:
 
 | File | Contents |
 | --- | --- |
@@ -45,11 +42,8 @@ two winters and alternative initializations before making research claims.
 Four PNG figures are saved beside the results: `cluster_scores.png`,
 `cluster_projection.png`, `cluster_timeline.png`, and `cluster_profiles.png`.
 They are generated automatically after clustering. To recreate only the figures
-without refitting the model, run:
-
-```powershell
-.\.venv\Scripts\python.exe mothods\clustering\figures.py
-```
+without refitting the model, run the setup and `hourly_patterns` cells, then the
+**Figures** section of `clustering.ipynb`.
 
 The PCA scatter is a two-dimensional projection, not the space used to fit
 k-means. The profile heatmap shows the 12 elements with the largest difference

@@ -1,9 +1,9 @@
 # Local data inputs
 
-Raw downloads are excluded by `.gitignore`. The six `processed/*.csv` files are
+Raw downloads are excluded by `.gitignore`. The four `processed/*.csv` files are
 included via Git LFS, so clustering and figures can run after `git lfs pull`.
 To rerun preprocessing, keep this raw input layout beneath the repository's
-`data/` folder before running `python main.py`:
+`data/` folder before running `preprocessing.ipynb`:
 
 ```text
 data/
@@ -26,17 +26,13 @@ Unrelated generation categories and optional outage data are not read.
 
 Use daily Shadow Price & Flow_FB parquet downloads from the
 [JAO Nordic Publication Tool](https://publicationtool.jao.eu/nordic/).
-The script selects files by their `YYYYMMDD` filename prefix and ignores nested
+The preprocessing notebook selects files by their `YYYYMMDD` filename prefix and ignores nested
 hourly download caches. Data must cover 2024-10-30 through 2026-09-30 inclusive.
 
-Each file must provide the API columns:
+Each file must provide these columns (other API columns are ignored):
 
 ```text
-id, dateTimeUtc, mrId, cnecName, cnecType, tso, cneName, cneEic,
-substationFrom, substationTo, contName, shadowPrice,
-ptdf_DK1, ptdf_DK2, ptdf_FI,
-ptdf_NO1, ptdf_NO2, ptdf_NO3, ptdf_NO4, ptdf_NO5,
-ptdf_SE1, ptdf_SE2, ptdf_SE3, ptdf_SE4
+id, dateTimeUtc, cnecName, cnecType, tso, cneName, cneEic, shadowPrice
 ```
 
 Rows must be unique by timestamp and ID. Overlapping daily files are rejected.
@@ -44,7 +40,7 @@ Null shadow prices are counted as unknown, not converted to observed zeros.
 
 Download the official [Nordic RCC declassification archive](https://nordic-rcc.net/wp-content/uploads/2026/05/Declassification-Keys.zip)
 as `jao/declassification.zip`. It must contain `All_keys_05_2026.csv` with
-`PseudoKeyValue` and `OriginalValue`. The script reverses pseudonyms to originals
+`PseudoKeyValue` and `OriginalValue`. The notebook reverses pseudonyms to originals
 only when each pseudonym has one original across all delivery days.
 
 ## ENTSO-E
@@ -65,7 +61,7 @@ reprocessing requires the raw input files listed above.
 
 ## Outputs
 
-`main.py` creates `processed/` and its six CSV tables. These are shared using
-Git LFS; local reruns replace their contents and may appear as Git changes.
-The root README explains their purpose and missing-value policies. Use the same
-source inputs and pinned dependencies when reproducing the example results.
+`preprocessing.ipynb` creates `processed/` and its four CSV tables. These are
+shared using Git LFS; local reruns replace their contents and may appear as Git
+changes. The root README explains their purpose and missing-value policies.
+Use the same source inputs and dependencies when reproducing the example results.
