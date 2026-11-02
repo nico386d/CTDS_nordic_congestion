@@ -12,12 +12,9 @@
 
 - The runnable code lives in Jupyter notebooks. Keep cells in a clear run order
   and avoid saving large cell outputs in the notebooks.
-- The two analysis methods are frequent itemsets and clustering. Preprocessing
-  and tests support them.
-- The folder name `mothods` is intentional. Do not rename it as part of unrelated work.
-- Preserve the data rules described in `README.md`, especially duration
-  weighting, missing-value handling, and the physical-binding threshold, unless
-  the task calls for changing them.
+
+
+
 - Treat CSVs and PNGs as generated results. Regenerate them only when the task requires it.
 
 ## Check changes
