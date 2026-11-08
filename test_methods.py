@@ -168,12 +168,13 @@ class MethodTests(unittest.TestCase):
         ladder=np.arange(1.,701.)
         hourly=pd.concat([element("cable",ladder,[1700.]*40+[1.]*10),element("line",ladder*.1,[70.]*2+[1.]*48),
                           element("line2",ladder,[1700.]*2+[700.]*48),element("stray",ladder,[1000.]*40),
-                          element("rare",[500.]*50,[500.]*5),element("cheap",[1.]*700,[1.]*5)],ignore_index=True)
-        membership=pd.Series({"cable":"1","line":"1","line2":"4","rare":"2","cheap":"3"})
-        elements=element_thresholds(hourly,membership,{"cable"})
+                          element("rare",[500.]*50,[500.]*5),element("cheap",[1.]*700,[1.]*5),
+                          element("cable2",ladder,[700.]*10+[1.]*10),element("line3",ladder[::-1],[1.]*10+[700.]*10)],ignore_index=True)
+        membership=pd.Series({"cable":"1","line":"1","line2":"4","rare":"2","cheap":"3","cable2":"5","line3":"5"})
+        elements=element_thresholds(hourly,membership,{"cable","cable2"})
         by_name=elements.set_index("element_id")
         self.assertAlmostEqual(by_name.threshold["cable"],665.05)  # Year 2's high prices do not move it.
-        self.assertEqual(by_name.qualifies.to_dict(),{"cable":True,"cheap":False,"line":True,"line2":True,"rare":False,"stray":True})
+        self.assertEqual(by_name.qualifies.to_dict(),{"cable":True,"cable2":True,"cheap":False,"line":True,"line2":True,"line3":True,"rare":False,"stray":True})
         self.assertIn("binding hours",by_name.reason_excluded["rare"])  # 50 hours is under the 100-hour minimum.
         self.assertIn("EUR/MW",by_name.reason_excluded["cheap"])  # A threshold of 1 is under the 10 EUR/MW minimum.
 
@@ -185,13 +186,17 @@ class MethodTests(unittest.TestCase):
         self.assertEqual(both.n_firing_elements,2)
         self.assertEqual(both.firing_elements,"cable;line")
         self.assertTrue(both.outage)
+        self.assertFalse(both.event_y1_market)  # An outage hour is an event but not a market event.
         self.assertFalse(hour("1",y2[45]).event_y1)
         self.assertFalse(hour("1",y2[45]).outage)
+        self.assertFalse(hour("1",y2[45]).event_y1_market)
         self.assertTrue(hour("4",y2[0]).event_y1)
         self.assertFalse(hour("4",y2[0]).outage)  # 1,700 EUR/MW on an element with real PTDFs is not an outage.
+        self.assertTrue(hour("4",y2[0]).event_y1_market)
         self.assertTrue(marked.loc[marked.group.eq("2"),"event_y1"].isna().all())
+        self.assertTrue(marked.loc[marked.group.eq("2"),"event_y1_market"].isna().all())
 
-        summary=pd.DataFrame({"group":["1","2","3","4","other"],"group_type":["community"]*4+["rare"],"n_elements":[2,1,1,1,1]})
+        summary=pd.DataFrame({"group":["1","2","3","4","5","other"],"group_type":["community"]*5+["rare"],"n_elements":[2,1,1,1,2,1]})
         table=year_one_table(marked,elements,summary).set_index("group")
         self.assertEqual((int(table.event_hours_y1["1"]),int(table.event_hours_y2["1"])),(35,40))
         self.assertAlmostEqual(table.event_share_y1["1"],.05)
@@ -202,9 +207,14 @@ class MethodTests(unittest.TestCase):
         self.assertAlmostEqual(table.threshold_min["1"],66.505)
         self.assertAlmostEqual(table.threshold_max["1"],665.05)
         self.assertEqual(table.top_event_element["1"],"cable")
-        self.assertEqual((table.link_type["1"],table.link_type["4"]),("HVDC","AC"))
+        self.assertEqual((int(table.market_event_hours_y1["1"]),int(table.market_event_hours_y2["1"])),(35,0))
+        self.assertEqual((int(table.market_event_hours_y1["4"]),int(table.market_event_hours_y2["4"])),(35,50))
+        self.assertAlmostEqual(table.market_event_share_y2["4"],1.)
+        self.assertEqual((table.link_type["1"],table.link_type["4"],table.link_type["5"]),("HVDC","AC","Mixed"))
+        self.assertAlmostEqual(table.zero_ptdf_event_share["5"],.5)
+        self.assertAlmostEqual(table.zero_ptdf_market_event_share["1"],1.)
         self.assertTrue(pd.isna(table.link_type["other"]))
-        self.assertEqual(table.step7_group.to_dict(),{"1":True,"2":False,"3":False,"4":True,"other":False})
+        self.assertEqual(table.step7_group.to_dict(),{"1":False,"2":False,"3":False,"4":True,"5":False,"other":False})  # Group 1 has no market events in year 2; 5 has only 20.
         self.assertEqual(int(table.binding_hours_y2["2"]),5)  # Binding is known; events are not.
         self.assertTrue(pd.isna(table.event_hours_y2["2"]))
 
