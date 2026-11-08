@@ -5,9 +5,9 @@ import numpy as np
 import pandas as pd
 
 from main import build_binding_matrix
-from mothods.answer_key.answer_key import (YEARS, add_events, binding_rows, blank_price_check, event_table, group_hours,
-                                           group_ptdf_stats, hourly_rollup, other_top_share, partial_hour_share,
-                                           year_one_table, zero_ptdf_elements)
+from mothods.answer_key.answer_key import (YEARS, add_events, binding_rows, blank_price_check, element_thresholds, event_table,
+                                           group_hours, group_ptdf_stats, hourly_rollup, mark_element_events, other_top_share,
+                                           partial_hour_share, year_one_table, zero_ptdf_elements)
 from mothods.frequent_itemsets.frequent_itemsets import apriori, tables
 from mothods.graph_clustering.graph_clustering import build_graph
 from mothods.price_decomposition.price_decomposition import decompose
@@ -160,32 +160,57 @@ class MethodTests(unittest.TestCase):
         self.assertAlmostEqual(stats.loc["2","ptdf_range_median"],0.)  # No exposure in these zones: no contribution.
         self.assertAlmostEqual(stats.loc["2","own_contribution_mean"],0.)
 
-    def test_answer_key_year_one_threshold_applies_unchanged_to_year_two(self):
+    def test_answer_key_per_element_events_and_outage_flag(self):
         y1=pd.date_range("2025-01-01",periods=700,freq="h",tz="UTC")
         y2=pd.date_range("2026-01-01",periods=50,freq="h",tz="UTC")
-        def rows(group,element):
-            prices=list(np.arange(1.,701.))+[1000.]*40+[1.]*10
-            return pd.DataFrame({"timestamp":y1.append(y2),"group":group,"sp_max":prices,"top_element":element})
-        late=pd.DataFrame({"timestamp":y2[:5],"group":"late","sp_max":9.,"top_element":"line"})
-        hourly=pd.concat([rows("1","cable"),rows("3","line"),rows("other","line"),late],ignore_index=True)
-        marked,thresholds=add_events(hourly,fit_window=YEARS["y1"])
-        self.assertAlmostEqual(thresholds["1"],665.05)  # Year 2's high prices do not move it.
-        self.assertNotIn("late",thresholds.index)
+        def element(name,year1,year2):
+            return pd.DataFrame({"timestamp":y1[:len(year1)].append(y2[:len(year2)]),"element_id":name,"shadow_price":list(year1)+list(year2)})
+        ladder=np.arange(1.,701.)
+        hourly=pd.concat([element("cable",ladder,[1700.]*40+[1.]*10),element("line",ladder*.1,[70.]*2+[1.]*48),
+                          element("line2",ladder,[1700.]*2+[700.]*48),element("stray",ladder,[1000.]*40),
+                          element("rare",[500.]*50,[500.]*5),element("cheap",[1.]*700,[1.]*5)],ignore_index=True)
+        membership=pd.Series({"cable":"1","line":"1","line2":"4","rare":"2","cheap":"3"})
+        elements=element_thresholds(hourly,membership,{"cable"})
+        by_name=elements.set_index("element_id")
+        self.assertAlmostEqual(by_name.threshold["cable"],665.05)  # Year 2's high prices do not move it.
+        self.assertEqual(by_name.qualifies.to_dict(),{"cable":True,"cheap":False,"line":True,"line2":True,"rare":False,"stray":True})
+        self.assertIn("binding hours",by_name.reason_excluded["rare"])  # 50 hours is under the 100-hour minimum.
+        self.assertIn("EUR/MW",by_name.reason_excluded["cheap"])  # A threshold of 1 is under the 10 EUR/MW minimum.
 
-        summary=pd.DataFrame({"group":["1","3","late","other"],"group_type":["community"]*3+["rare"]})
-        table=year_one_table(marked,thresholds,summary,{"cable"}).set_index("group")
+        marked=mark_element_events(group_hours(hourly,membership),hourly,elements)
+        def hour(group,stamp):
+            return marked.loc[marked.group.eq(group)&marked.timestamp.eq(stamp)].iloc[0]
+        both=hour("1",y2[0])  # Each member is judged against its own threshold, so the low-priced line fires too.
+        self.assertTrue(both.event_y1)
+        self.assertEqual(both.n_firing_elements,2)
+        self.assertEqual(both.firing_elements,"cable;line")
+        self.assertTrue(both.outage)
+        self.assertFalse(hour("1",y2[45]).event_y1)
+        self.assertFalse(hour("1",y2[45]).outage)
+        self.assertTrue(hour("4",y2[0]).event_y1)
+        self.assertFalse(hour("4",y2[0]).outage)  # 1,700 EUR/MW on an element with real PTDFs is not an outage.
+        self.assertTrue(marked.loc[marked.group.eq("2"),"event_y1"].isna().all())
+
+        summary=pd.DataFrame({"group":["1","2","3","4","other"],"group_type":["community"]*4+["rare"],"n_elements":[2,1,1,1,1]})
+        table=year_one_table(marked,elements,summary).set_index("group")
         self.assertEqual((int(table.event_hours_y1["1"]),int(table.event_hours_y2["1"])),(35,40))
         self.assertAlmostEqual(table.event_share_y1["1"],.05)
         self.assertAlmostEqual(table.event_share_y2["1"],.8)
-        self.assertEqual((table.link_type["1"],table.link_type["3"]),("HVDC","AC"))
+        self.assertEqual((int(table.outage_hours_y1["1"]),int(table.outage_hours_y2["1"])),(0,40))
+        self.assertAlmostEqual(table.outage_share_y2["1"],1.)
+        self.assertEqual(table.n_qualifying_elements["1"],2)
+        self.assertAlmostEqual(table.threshold_min["1"],66.505)
+        self.assertAlmostEqual(table.threshold_max["1"],665.05)
+        self.assertEqual(table.top_event_element["1"],"cable")
+        self.assertEqual((table.link_type["1"],table.link_type["4"]),("HVDC","AC"))
         self.assertTrue(pd.isna(table.link_type["other"]))
-        self.assertEqual(table.step7_group.to_dict(),{"1":True,"3":True,"late":False,"other":False})
-        self.assertEqual(int(table.binding_hours_y2["late"]),5)  # Binding is known; events are not.
-        self.assertTrue(pd.isna(table.event_hours_y2["late"]))
+        self.assertEqual(table.step7_group.to_dict(),{"1":True,"2":False,"3":False,"4":True,"other":False})
+        self.assertEqual(int(table.binding_hours_y2["2"]),5)  # Binding is known; events are not.
+        self.assertTrue(pd.isna(table.event_hours_y2["2"]))
 
-        events=event_table(marked,y2[:2],["1","late"],["late"])
+        events=event_table(marked.assign(event=marked.event_y1.fillna(False).astype(bool)),y2[:2],["1","2"],["2"])
         self.assertEqual(events["1"].tolist(),[1,1])
-        self.assertTrue(events["late"].isna().all())  # Missing stays missing, not 0.
+        self.assertTrue(events["2"].isna().all())  # Missing stays missing, not 0.
 
     def test_answer_key_zero_ptdf_elements_and_partial_hours(self):
         stamps=pd.date_range("2026-01-01",periods=4,freq="15min",tz="UTC")
