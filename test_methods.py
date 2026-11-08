@@ -8,6 +8,7 @@ from main import build_binding_matrix
 from mothods.frequent_itemsets.frequent_itemsets import apriori, tables
 from mothods.graph_clustering.graph_clustering import build_graph
 from mothods.price_decomposition.price_decomposition import decompose
+from mothods.frequent_itemsets.threshold_sensitivity import sensitivity_table
 
 
 class MethodTests(unittest.TestCase):
@@ -35,6 +36,19 @@ class MethodTests(unittest.TestCase):
         split=matrix.loc[matrix.index.repeat(4)].reset_index(drop=True)
         split_counts,split_total,_=apriori(split,pd.Series(.25,index=split.index),min_support=.25)
         self.assertEqual((counts,total),(split_counts,split_total))
+
+    def test_threshold_sensitivity_counts_elements_once_and_weights_time(self):
+        stamps=pd.to_datetime(["2025-09-30 23:00","2025-10-01 00:00","2025-10-01 00:15","2025-10-01 00:30","2025-10-01 00:45"],utc=True)
+        duration=pd.Series([1.,.25,.25,.25,.25],index=stamps)
+        jao=pd.DataFrame({"timestamp":[stamps[0],stamps[0],stamps[0],stamps[0],stamps[1]],"element_id":["A","A","noise","allocation","A"],
+                          "shadowPrice":[5.,3.,1e-9,50.,5.],"is_physical":[True,True,True,False,True]})
+        table=sensitivity_table(jao,duration,[0.,1e-6]).set_index("absolute_shadow_threshold")
+        self.assertEqual(table.elements.tolist(),[2,1])  # Two CNEC rows of A are one element; allocation rows do not count.
+        self.assertAlmostEqual(table.mean_binding_elements[0.],1.125)  # (2 elements x 1 hour + 1 x 0.25 hour) / 2 hours.
+        self.assertAlmostEqual(table.mean_binding_elements[1e-6],.625)
+        self.assertEqual(table.median_binding_elements_duration_weighted[0.],1.)
+        self.assertEqual(table.max_binding_elements[0.],2)
+        self.assertEqual(table.zero_binding_intervals[0.],3)
 
     def test_noise_is_excluded_but_real_negative_prices_remain(self):
         timeline=pd.date_range("2025-01-01",periods=2,freq="h",tz="UTC",name="timestamp")
