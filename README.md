@@ -21,9 +21,13 @@ continues to use every nonzero value, including allocation constraints.
 | Method | Current result |
 | --- | --- |
 | Price decomposition | Median beta1 0.999997; median reconstruction RMSE 0.177 EUR/MWh |
-| Apriori, support >= 0.005, sizes 1-5 | 4,348 frequent sets, including 569 groups of five; 4,540 rules |
-| Louvain, pair lift >= 2 | 8 multi-element communities plus 35 isolates; modularity 0.644 |
-| K-means, k = 2-8 tested | 8 selected within that range; silhouette 0.047, indicating weak separation |
+| Apriori, support >= 0.005, sizes 1-5 | 4,359 frequent sets, including 575 groups of five; 4,572 rules |
+| Louvain, pair lift >= 2 | 8 multi-element communities plus 37 isolates; modularity 0.638 |
+| K-means, k = 2-8 tested | 7 selected within that range; silhouette 0.049, indicating weak separation |
+
+These results were rerun after the element-name encoding fix in commit 96b6068,
+which merged two spellings of one Svenska kraftnät constraint (283 binding
+elements, previously 284).
 
 **Correction to the earlier run:** counting every tiny nonzero shadow price as a
 binding event inflated some baskets to 40-60 elements and produced an artificial
@@ -31,8 +35,8 @@ two-group split. The numerical-noise cutoff reduces the maximum observed binding
 count to 15. See `mothods/frequent_itemsets/threshold_sensitivity.csv` for seven
 thresholds. Raw values and the price calculation have not been thresholded.
 
-The corrected k-means choice is at the upper end of the tested range; it is not
-an established optimal number of physical regimes. Louvain communities also do
+The k-means choice of 7 has the lowest Davies-Bouldin index in the tested range; it
+is not an established optimal number of physical regimes. Louvain communities also do
 not imply that all members bind at once: most full communities have zero hours
 of simultaneous binding of every member. Isolates are not separate proven
 bottlenecks. Treat these as exploratory market-inferred structure.
@@ -137,6 +141,7 @@ Or run a method separately:
 | --- | --- |
 | Price decomposition | `python mothods/price_decomposition/price_decomposition.py` |
 | Frequent itemsets | `python mothods/frequent_itemsets/frequent_itemsets.py` |
+| Cutoff sensitivity table | `python mothods/frequent_itemsets/threshold_sensitivity.py` |
 | Graph clustering (after itemsets) | `python mothods/graph_clustering/graph_clustering.py` |
 | Hour clustering | `python mothods/clustering/clustering.py` |
 

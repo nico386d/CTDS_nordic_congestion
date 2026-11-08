@@ -58,6 +58,6 @@ hours; the first project month is partial.
 
 The binding matrix now excludes absolute shadow prices <= 1e-6 EUR/MWh. This
 corrects numerical artifacts that drove the original two-cluster result. The
-corrected run chooses k=8 within 2-8, with silhouette 0.047; separation is weak and
-the boundary choice is not proof of an optimal regime count. The context table
+corrected run chooses k=7 within 2-8, with silhouette 0.049; separation is weak and
+the choice is not proof of an optimal regime count. The context table
 does not impute missing values and its means have feature-specific coverage.
