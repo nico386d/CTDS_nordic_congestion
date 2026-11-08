@@ -1,0 +1,380 @@
+"""Step 4: hourly answer key of expensive congestion events per Louvain group.
+Run from the project: python mothods/answer_key/answer_key.py"""
+from math import ceil
+from pathlib import Path
+import sys
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from main import BINDING_THRESHOLD, ZONES
+from mothods.common import DATA
+
+OTHER = "other"
+MULTI, SINGLE = "multi-element community", "single-element community"
+OTHER_LABEL = "other (rare elements, not a single bottleneck)"
+QUANTILE = .95
+MIN_WINTER_EVENTS = 30
+OTHER_FLAG_SHARE = .10  # Our own cutoff for calling the "other" share large.
+WINTERS = {"winter1": ("2024-12-01", "2025-03-01"), "winter2": ("2025-12-01", "2026-03-01")}  # UTC, end exclusive
+
+
+def binding_rows(jao, threshold=BINDING_THRESHOLD):
+    """Physical rows with a positive shadow price, and the number of negative physical rows left out."""
+    physical = jao.loc[jao.is_physical]
+    negative = int(physical.shadowPrice.lt(-threshold).sum())
+    return physical.loc[physical.shadowPrice.gt(threshold)].copy(), negative
+
+
+def hourly_rollup(binding, duration):
+    """Duration-weighted mean shadow price per element and hour; intervals without a row count as 0.
+
+    An element can have several binding CNECs in one interval (different contingencies); they are added together."""
+    if duration.index.has_duplicates or not duration.index.is_monotonic_increasing:
+        raise ValueError("Interval timestamps must be unique and sorted")
+    if not duration.resample("h").sum().eq(1).all():
+        raise ValueError("Missing or overlapping JAO intervals")
+    if not binding.timestamp.isin(duration.index).all():
+        raise ValueError("Binding rows outside the interval timeline")
+    rows = pd.DataFrame({"timestamp": binding.timestamp.dt.floor("h"), "element_id": binding.element_id,
+                         "shadow_price": binding.shadowPrice * duration.reindex(binding.timestamp).to_numpy()})
+    return rows.groupby(["timestamp", "element_id"], as_index=False).shadow_price.sum()
+
+
+def group_hours(hourly, membership):
+    """One row per group and hour in which the group binds. Elements outside membership go to "other"."""
+    rows = hourly.assign(group=hourly.element_id.map(membership).fillna(OTHER))
+    # Sorted so "first" is the element with the highest price; ties resolve alphabetically.
+    rows = rows.sort_values(["timestamp", "group", "shadow_price", "element_id"], ascending=[True, True, False, True])
+    return rows.groupby(["timestamp", "group"], as_index=False).agg(
+        sp_max=("shadow_price", "max"), sp_sum=("shadow_price", "sum"),
+        n_binding_elements=("element_id", "size"), top_element=("element_id", "first"))
+
+
+def add_events(group_hourly, quantile=QUANTILE):
+    """Per group, threshold = quantile of sp_max over binding hours. Event = sp_max >= threshold."""
+    binding = group_hourly.loc[group_hourly.sp_max.gt(0)]
+    thresholds = binding.groupby("group").sp_max.quantile(quantile).rename("threshold")
+    return binding.assign(event=binding.sp_max.ge(binding.group.map(thresholds))), thresholds
+
+
+def event_table(marked, hours, groups):
+    """Every hour of the timeline by every group, 1 where the group had an event."""
+    hits = marked.loc[marked.event]
+    table = pd.crosstab(hits.timestamp, hits.group).reindex(index=hours, columns=groups, fill_value=0).astype(int)
+    if table.gt(1).any().any():
+        raise ValueError("A group has more than one row in an hour")
+    table.index.name, table.columns.name = "timestamp", None
+    return table
+
+
+def in_window(timestamps, window):
+    start, end = (pd.Timestamp(day, tz="UTC") for day in window)
+    return (timestamps >= start) & (timestamps < end)
+
+
+def group_order(groups):
+    """Communities numerically, then "other" last."""
+    return sorted(set(groups) - {OTHER}, key=int) + [OTHER]
+
+
+def summary_table(marked, thresholds, nodes, other_elements):
+    rows = []
+    for group in group_order(nodes.group):
+        names = sorted(other_elements) if group == OTHER else sorted(nodes.element_id[nodes.group.eq(group)])
+        data = marked.loc[marked.group.eq(group)]
+        hits = data.loc[data.event]
+        row = {"group": group, "group_type": OTHER_LABEL if group == OTHER else MULTI if len(names) > 1 else SINGLE,
+               "n_elements": len(names), "members": ";".join(names),
+               "tsos": ";".join(sorted({name.split("|", 1)[0] for name in names})),
+               "binding_hours": len(data), "threshold": thresholds.get(group, np.nan), "event_hours": len(hits)}
+        for name, window in WINTERS.items():
+            row[f"event_hours_{name}"] = int(in_window(hits.timestamp, window).sum())
+        row["top_event_element"] = hits.top_element.mode().iloc[0] if len(hits) else pd.NA
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def other_top_share(hourly, other_elements, share=.01):
+    """How much of the most expensive share of binding element-hours belongs to "other"."""
+    cutoff = hourly.shadow_price.quantile(1 - share)
+    top = hourly.loc[hourly.shadow_price.ge(cutoff)]
+    in_other = top.element_id.isin(other_elements)
+    return {"n": len(top), "cutoff": cutoff, "count_share": in_other.mean(),
+            "value_share": top.shadow_price[in_other].sum() / top.shadow_price.sum()}
+
+
+def blank_price_check(blanks, rmse, duration, share=.10):
+    """Do intervals with more blank JAO shadow prices reconstruct zonal prices worse?"""
+    data = pd.DataFrame({"blanks": blanks, "rmse": rmse, "duration": duration})
+    if data.isna().any().any():
+        raise ValueError("Blank counts, RMSE and durations must cover the same intervals")
+    low, high = data.blanks.quantile([share, 1 - share])
+    top, bottom = data.loc[data.blanks.ge(high)], data.loc[data.blanks.le(low)]
+    cov = np.cov(data.blanks, data.rmse, aweights=data.duration)
+    return {"pearson": data.blanks.corr(data.rmse), "spearman": data.blanks.rank().corr(data.rmse.rank()),
+            "pearson_weighted": cov[0, 1] / np.sqrt(cov[0, 0] * cov[1, 1]),
+            "low": low, "high": high, "n_top": len(top), "n_bottom": len(bottom),
+            "top_rmse": top.rmse.mean(), "bottom_rmse": bottom.rmse.mean(),
+            "top_rmse_weighted": np.average(top.rmse, weights=top.duration),
+            "bottom_rmse_weighted": np.average(bottom.rmse, weights=bottom.duration),
+            "top_quarter_share": top.duration.eq(.25).mean(), "bottom_quarter_share": bottom.duration.eq(.25).mean(),
+            # Blank counts step up with the 15-minute switch, so the extremes can mostly compare the two periods.
+            "within": [{"duration": hours, "n": len(part), "pearson": part.blanks.corr(part.rmse),
+                        "spearman": part.blanks.rank().corr(part.rmse.rank()), "mean_rmse": part.rmse.mean()}
+                       for hours, part in data.groupby("duration")]}
+
+
+def group_ptdf_stats(binding, duration, marked, membership):
+    """Per group, over its event hours: (a) PTDF range across zones on the top element, using its
+    highest-priced binding CNEC that hour; (b) max minus min across zones of the group's own -PTDF x shadow price."""
+    columns = [column for column in binding if column.startswith("ptdf_")]
+    if binding[columns].isna().any().any():
+        raise ValueError("Missing PTDFs on binding rows")
+    rows = binding.assign(hour=binding.timestamp.dt.floor("h"), group=binding.element_id.map(membership).fillna(OTHER))
+    rows["ptdf_range"] = rows[columns].max(axis=1) - rows[columns].min(axis=1)
+    top_cnec = rows.sort_values("shadowPrice", ascending=False).drop_duplicates(["hour", "element_id"])
+    # Weighted by duration within the hour, so it compares directly with hourly mean prices.
+    terms = rows[columns].mul(-rows.shadowPrice * duration.reindex(rows.timestamp).to_numpy(), axis=0)
+    by_hour = terms.groupby([rows.hour, rows.group]).sum()
+    own = (by_hour.max(axis=1) - by_hour.min(axis=1)).rename("own_contribution").reset_index()
+    events = marked.loc[marked.event, ["timestamp", "group", "top_element"]] \
+        .merge(top_cnec[["hour", "element_id", "ptdf_range"]], left_on=["timestamp", "top_element"], right_on=["hour", "element_id"], how="left") \
+        .drop(columns="hour").merge(own, left_on=["timestamp", "group"], right_on=["hour", "group"], how="left")
+    if events[["ptdf_range", "own_contribution"]].isna().any().any():
+        raise ValueError("Event hours without matching binding rows")
+    return events.groupby("group").agg(ptdf_range_median=("ptdf_range", "median"),
+                                       own_contribution_median=("own_contribution", "median"),
+                                       own_contribution_mean=("own_contribution", "mean"))
+
+
+def spread_table(marked, spread, groups, ptdf_stats):
+    """Nordic price spread in event hours against the group's other binding hours, plus PTDF diagnostics."""
+    rows = []
+    for group in groups:
+        data = marked.loc[marked.group.eq(group)]
+        values, is_event = spread.reindex(data.timestamp).to_numpy(), data.event.to_numpy()
+        event, rest = pd.Series(values[is_event]), pd.Series(values[~is_event])
+        rows.append({"group": group, "event_hours": len(event), "other_binding_hours": len(rest),
+                     "mean_event": event.mean(), "mean_other": rest.mean(),
+                     "median_event": event.median(), "median_other": rest.median()})
+    table = pd.DataFrame(rows).join(ptdf_stats, on="group")
+    table["wider"] = table.mean_event.gt(table.mean_other) & table.median_event.gt(table.median_other)
+    return table
+
+
+def plot_monthly(events, summary):
+    multi = summary.loc[summary.group_type.eq(MULTI)]
+    monthly = events[multi.group.tolist()].resample("MS").sum()
+    x = np.arange(len(monthly))
+    plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False,
+                         "axes.spines.left": False, "axes.edgecolor": "#c3c2b7", "text.color": "#0b0b0b",
+                         "xtick.color": "#52514e", "ytick.color": "#52514e"})
+    rows = ceil(len(multi) / 2)
+    fig, axes = plt.subplots(rows, 2, figsize=(11, 2.1 * rows + 1), sharex=True, sharey=True, squeeze=False)
+    for ax, (_, row) in zip(axes.flat, multi.iterrows()):
+        for window in WINTERS.values():
+            inside = np.flatnonzero(in_window(monthly.index, window))
+            ax.axvspan(inside[0] - .5, inside[-1] + .5, color="#efeee9", linewidth=0, zorder=0)
+        ax.grid(axis="y", color="#e1e0d9", linewidth=.7, zorder=1)
+        ax.bar(x, monthly[row["group"]], width=.7, color="#2a78d6", zorder=2)
+        ax.tick_params(length=0)
+        top = str(row["top_event_element"]).split("|", 1)[-1]
+        top = top if len(top) <= 36 else top[:35] + "…"
+        ax.set_title(f"Group {row['group']} ({row['n_elements']} elements), mostly {top}", loc="left", fontsize=9.5)
+    for ax in axes.flat[len(multi):]:
+        ax.set_visible(False)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("Event hours", color="#52514e")
+    for ax in axes[-1]:
+        ax.set_xticks(x[::3], monthly.index[::3].strftime("%b %y"))
+        ax.tick_params(labelbottom=True)
+    fig.suptitle("Expensive congestion events per month, by multi-element community", x=.01, ha="left", fontsize=13)
+    fig.text(.01, .01, "Event: sp_max at or above the group's 95th percentile of binding hours, full period. "
+                       "Shaded: winter 1 and winter 2. October 2024 covers only two days.", color="#52514e", fontsize=8.5)
+    fig.tight_layout(rect=(0, .035, 1, .97))
+    fig.savefig(HERE / "events_by_month.png", dpi=180, facecolor="white")
+    plt.close(fig)
+
+
+def format_group(group, summary):
+    row = summary.loc[summary.group.eq(group)].iloc[0]
+    return f"{group}: {row['event_hours_winter1']} / {row['event_hours_winter2']} ({row['group_type']})"
+
+
+def run_checks(events, hours, nodes, marked, binding, duration, hourly, other_elements, spread, ptdf_stats, blank):
+    """Checks a-f. Read the saved files back where that makes the check stronger. Returns printable lines."""
+    lines = []
+    def say(text=""):
+        print(text, flush=True)
+        lines.append(text)
+
+    saved = pd.read_csv(HERE / "events.csv", index_col="timestamp", parse_dates=["timestamp"])
+    steps = saved.index.to_series().diff().dropna()
+    say(f"a. events.csv: {len(saved):,} rows, duplicates {int(saved.index.has_duplicates)}, gaps {int(steps.ne(pd.Timedelta(hours=1)).sum())}, "
+        f"matches timeline {saved.index.as_unit(hours.unit).equals(hours)}, values only 0/1 {bool(saved.isin([0, 1]).all().all())}")
+
+    summary = pd.read_csv(HERE / "thresholds.csv", dtype={"group": str})
+    communities = summary.loc[summary.group.ne(OTHER)]
+    members = [name for text in communities.members for name in text.split(";")]
+    say(f"b. Group members: {len(members)} listed, {len(set(members))} unique, equals nodes.csv {set(members) == set(nodes.element_id)}, "
+        f"nodes.csv size {nodes.element_id.nunique()}; communities with no binding hours: {int(communities.binding_hours.eq(0).sum())}")
+
+    expected = .05 * summary.binding_hours
+    off = summary.loc[summary.event_hours.sub(expected).abs().gt(1)]
+    say(f"c. Event hours vs 5% of binding hours: {len(summary) - len(off)} of {len(summary)} groups within 1 hour of 5%; outside (ties): "
+        + (", ".join(f"{r.group} ({r.event_hours}/{r.binding_hours})" for r in off.itertuples()) or "none"))
+
+    weighted = binding.shadowPrice * duration.reindex(binding.timestamp).to_numpy()
+    is_other = binding.element_id.isin(other_elements).to_numpy()
+    share = weighted[is_other].sum() / weighted.sum()
+    flag = f"FLAG: above our {OTHER_FLAG_SHARE:.0%} cutoff, rare but expensive elements are being missed" if share > OTHER_FLAG_SHARE else "not flagged"
+    say(f"d. Coverage of duration-weighted shadow price: grouped {1 - share:.1%}, other {share:.1%} ({len(other_elements)} elements); {flag}")
+    top = weighted[is_other].groupby(binding.element_id[is_other]).sum().sort_values(ascending=False).head(5)
+    for name, value in top.items():
+        say(f"   other, largest: {name}: {value / weighted.sum():.2%}")
+    expensive = other_top_share(hourly, other_elements)
+    say(f"   top 1% most expensive binding element-hours ({expensive['n']:,} at or above {expensive['cutoff']:.1f} EUR/MW): "
+        f"other is {expensive['count_share']:.1%} of them and {expensive['value_share']:.1%} of their shadow price")
+
+    multi = communities.loc[communities.group_type.eq(MULTI), "group"].tolist()
+    table = spread_table(marked, spread, summary.group.tolist(), ptdf_stats)
+    say("e. Nordic spread (max-min across 12 zones, EUR/MWh), event vs other binding hours, with PTDF diagnostics over event hours:")
+    say("   ptdf range = median max-min PTDF across zones on the top element; own = max-min across zones of the group's -PTDF x shadow price")
+    for row in table.itertuples():
+        say(f"   group {row.group}: mean {row.mean_event:.1f} vs {row.mean_other:.1f}; median {row.median_event:.1f} vs {row.median_other:.1f}; "
+            f"ptdf range {row.ptdf_range_median:.3f}; own median {row.own_contribution_median:.1f}, own mean {row.own_contribution_mean:.1f} "
+            f"({row.event_hours} event hours, {row.other_binding_hours} other)")
+    say("   multi-element communities not wider on both mean and median: "
+        + (", ".join(table.loc[table.group.isin(multi) & ~table.wider, "group"]) or "none"))
+
+    candidates = summary.loc[summary.event_hours_winter1.ge(MIN_WINTER_EVENTS) & summary.event_hours_winter2.ge(MIN_WINTER_EVENTS), "group"]
+    say(f"f. Groups with at least {MIN_WINTER_EVENTS} event hours in both winters (winter 1 / winter 2):")
+    for group in candidates:
+        say("   " + format_group(group, summary))
+    if candidates.empty:
+        say("   none")
+
+    say("g. Blank JAO shadow prices vs price reconstruction RMSE (intervals.csv, price_decomposition/validation.csv):")
+    say(f"   correlation per interval: Pearson {blank['pearson']:.3f}, Spearman {blank['spearman']:.3f}, duration-weighted Pearson {blank['pearson_weighted']:.3f}")
+    say(f"   mean RMSE, top 10% of intervals by blank count (>= {blank['high']:.0f} blanks, n={blank['n_top']:,}): {blank['top_rmse']:.3f} EUR/MWh "
+        f"(duration-weighted {blank['top_rmse_weighted']:.3f})")
+    say(f"   mean RMSE, bottom 10% of intervals by blank count (<= {blank['low']:.0f} blanks, n={blank['n_bottom']:,}): {blank['bottom_rmse']:.3f} EUR/MWh "
+        f"(duration-weighted {blank['bottom_rmse_weighted']:.3f})")
+    say(f"   caution: the top 10% are {blank['top_quarter_share']:.0%} quarter-hourly and the bottom 10% are {blank['bottom_quarter_share']:.0%} quarter-hourly, "
+        "so that contrast partly compares the two periods. Within each period:")
+    for part in blank["within"]:
+        say(f"   {'hourly' if part['duration'] == 1 else 'quarter-hourly'} intervals (n={part['n']:,}): Pearson {part['pearson']:.3f}, "
+            f"Spearman {part['spearman']:.3f}, mean RMSE {part['mean_rmse']:.3f} EUR/MWh")
+    return lines, summary
+
+
+README = """# Answer key of expensive congestion events (step 4)
+
+Run from the project folder:
+
+```powershell
+.\\.venv\\Scripts\\python.exe mothods\\answer_key\\answer_key.py
+```
+
+For every hour and congestion group, this marks whether the group had an expensive binding event. Later steps test
+whether information known before the auction predicts these events. This file is generated by the script, so the
+results below always match the last run. Timestamps are UTC.
+
+## Method
+
+1. Binding rows are physical rows with shadowPrice > 1e-6. Negative physical rows are counted and left out.
+2. Groups are the Louvain communities in `mothods/graph_clustering/nodes.csv`. Binding elements not listed there go to
+   `other`: elements too rare for the Apriori support cutoff. **`other` is not a single bottleneck.**
+3. Each element's hourly price is its duration-weighted mean over the hour, with non-binding intervals counted as 0.
+   Binding CNECs of the same element in the same interval are added together.
+4. Group-hour values: `sp_max` (highest hourly element price), `sp_sum`, `n_binding_elements`, `top_element`.
+5. Threshold: the 95th percentile of `sp_max` over the group's binding hours. Event means `sp_max >= threshold`.
+
+**The thresholds use the full period, so this is a descriptive key.** Step 7 must recompute them on its training window.
+
+## Assumptions to check
+
+- Blank JAO shadow prices are treated as non-binding, as in the rest of the project: `jao.csv` only holds nonzero rows.
+  Check g below tests whether intervals with more blanks reconstruct prices worse.
+- Winter windows run from 1 December to 28 February inclusive, in UTC.
+- The `other` coverage flag uses a {flag_share:.0%} cutoff, chosen for this check. Spreads count as wider only if both
+  mean and median are higher.
+- The PTDF range in check e uses the top element's highest-priced binding CNEC in each event hour. The group's own
+  contribution sums every binding row of the group, averaged over the hour by duration.
+
+## Outputs
+
+| File | Contents |
+| --- | --- |
+| `events.csv` | Every hour by every group, 1 for an event and 0 otherwise |
+| `group_hourly.csv` | Long format, binding hours only: timestamp, group, sp_max, sp_sum, n_binding_elements, top_element, event |
+| `thresholds.csv` | One row per group: type, members, TSOs, binding hours, threshold, event hours overall and per winter, most frequent event element |
+| `events_by_month.png` | Event hours per month for the multi-element communities |
+
+## Results of the last run
+
+```text
+{results}
+```
+"""
+
+
+def main():
+    jao = pd.read_csv(DATA / "jao.csv", usecols=["timestamp", "shadowPrice", "element_id", "is_physical"] + [f"ptdf_{zone}" for zone in ZONES],
+                      parse_dates=["timestamp"])
+    if jao.is_physical.dtype != bool:
+        raise ValueError("Expected True/False in is_physical")
+    intervals = pd.read_csv(DATA / "intervals.csv", index_col="timestamp", parse_dates=["timestamp"])
+    duration = intervals.duration_hours
+    nodes = pd.read_csv(HERE.parent / "graph_clustering/nodes.csv")
+    nodes["group"] = nodes.community.astype(str)
+    if nodes.element_id.duplicated().any():
+        raise ValueError("An element appears in two communities")
+
+    binding, negative = binding_rows(jao)
+    notes = [f"Physical binding rows kept: {len(binding):,}. Physical rows below -1e-6, left out: {negative:,}."]
+    repeats = binding.groupby(["timestamp", "element_id"]).size().gt(1)
+    notes.append(f"Element-intervals with more than one binding CNEC (summed): {int(repeats.sum()):,} of {len(repeats):,} ({repeats.mean():.1%}).")
+    notes.append(f"Blank JAO shadow prices treated as non-binding: {intervals.missing_shadow_prices.sum():,} of {intervals.rows.sum():,} CNEC rows.")
+    for note in notes:
+        print(note, flush=True)
+
+    hourly = hourly_rollup(binding, duration)
+    hours = duration.resample("h").sum().index
+    other_elements = set(hourly.element_id) - set(nodes.element_id)
+    membership = nodes.set_index("element_id").group
+    marked, thresholds = add_events(group_hours(hourly, membership))
+    groups = group_order(nodes.group)
+    rank = {group: i for i, group in enumerate(groups)}
+    marked = marked.assign(_rank=marked.group.map(rank)).sort_values(["timestamp", "_rank"]).drop(columns="_rank")
+
+    events = event_table(marked, hours, groups)
+    events.to_csv(HERE / "events.csv")
+    marked.assign(event=marked.event.astype(int))[["timestamp", "group", "sp_max", "sp_sum", "n_binding_elements", "top_element", "event"]]\
+        .to_csv(HERE / "group_hourly.csv", index=False)
+    summary_table(marked, thresholds, nodes, other_elements).to_csv(HERE / "thresholds.csv", index=False)
+
+    prices = pd.read_csv(DATA / "prices.csv", index_col="timestamp", parse_dates=["timestamp"])
+    if prices.shape[1] != 12 or prices.isna().any().any():
+        raise ValueError("Expected complete prices for 12 zones")
+    hourly_prices = prices.resample("h").mean()
+    spread = hourly_prices.max(axis=1) - hourly_prices.min(axis=1)
+
+    rmse = pd.read_csv(HERE.parent / "price_decomposition/validation.csv", index_col="timestamp", parse_dates=["timestamp"]).rmse
+    blank = blank_price_check(intervals.missing_shadow_prices, rmse, duration)
+    ptdf_stats = group_ptdf_stats(binding, duration, marked, membership)
+    lines, summary = run_checks(events, hours, nodes, marked, binding, duration, hourly, other_elements, spread, ptdf_stats, blank)
+    plot_monthly(events, summary)
+    (HERE / "README.md").write_text(README.format(flag_share=OTHER_FLAG_SHARE, results="\n".join(notes + lines)), encoding="utf-8")
+    print(f"Saved results in {HERE}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

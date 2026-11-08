@@ -5,6 +5,8 @@ import numpy as np
 import pandas as pd
 
 from main import build_binding_matrix
+from mothods.answer_key.answer_key import (add_events, binding_rows, blank_price_check, event_table, group_hours,
+                                           group_ptdf_stats, hourly_rollup, other_top_share)
 from mothods.frequent_itemsets.frequent_itemsets import apriori, tables
 from mothods.graph_clustering.graph_clustering import build_graph
 from mothods.price_decomposition.price_decomposition import decompose
@@ -65,6 +67,83 @@ class MethodTests(unittest.TestCase):
         self.assertAlmostEqual(stats.beta1.iloc[0],1.)
         self.assertTrue(pd.isna(stats.beta1.iloc[1]))
         self.assertTrue(attribution.element_id.eq("allocation").any())
+
+    def test_answer_key_hourly_rollup(self):
+        # One hourly interval followed by one hour of quarter-hourly intervals.
+        stamps=pd.to_datetime(["2025-09-30 23:00","2025-10-01 00:00","2025-10-01 00:15","2025-10-01 00:30","2025-10-01 00:45"],utc=True)
+        duration=pd.Series([1.,.25,.25,.25,.25],index=stamps)
+        rows=[(stamps[0],"A",30.,True),(stamps[0],"A",12.,True),(stamps[2],"A",40.,True),(stamps[0],"rare",7.,True),
+              (stamps[0],"A",-5.,True),(stamps[0],"noise",1e-9,True),(stamps[0],"allocation",99.,False)]
+        rows+=[(stamp,"B",8.,True) for stamp in stamps[1:]]
+        jao=pd.DataFrame(rows,columns=["timestamp","element_id","shadowPrice","is_physical"])
+        binding,negative=binding_rows(jao)
+        self.assertEqual(negative,1)
+        self.assertEqual(set(binding.element_id),{"A","B","rare"})
+
+        hourly=hourly_rollup(binding,duration)
+        values=hourly.set_index(["timestamp","element_id"]).shadow_price
+        self.assertAlmostEqual(values[(stamps[0],"A")],42.)  # Two binding CNECs in one interval are added.
+        self.assertAlmostEqual(values[(stamps[1],"A")],10.)  # One quarter at 40, three at 0.
+        self.assertAlmostEqual(values[(stamps[1],"B")],8.)
+
+        groups=group_hours(hourly,pd.Series({"A":"1","B":"1"}))
+        second=groups.loc[groups.timestamp.eq(stamps[1])].iloc[0]
+        self.assertEqual((second.group,second.top_element,second.n_binding_elements),("1","A",2))
+        self.assertAlmostEqual(second.sp_max,10.)
+        self.assertAlmostEqual(second.sp_sum,18.)
+        self.assertEqual(groups.loc[groups.top_element.eq("rare"),"group"].tolist(),["other"])
+
+        marked,_=add_events(groups)
+        hours=pd.DatetimeIndex([stamps[0],stamps[1]])
+        table=event_table(marked,hours,["1","other"])
+        self.assertEqual(table.shape,(2,2))
+        self.assertEqual(table["1"].tolist(),[1,0])
+        self.assertEqual(table["other"].tolist(),[1,0])
+
+        with self.assertRaises(ValueError):  # A missing quarter means the hour no longer sums to 1.
+            hourly_rollup(binding,duration.drop(stamps[4]))
+
+    def test_answer_key_threshold_uses_binding_hours_and_keeps_ties(self):
+        table=pd.DataFrame({"group":["1"]*21+["2"]*10,"sp_max":list(np.arange(1.,21.))+[0.]+[5.]*10})
+        marked,thresholds=add_events(table)
+        self.assertAlmostEqual(thresholds["1"],19.05)  # The zero row is not a binding hour.
+        self.assertEqual(int(marked.loc[marked.group.eq("1"),"event"].sum()),1)
+        self.assertEqual(int(marked.loc[marked.group.eq("2"),"event"].sum()),10)  # Ties all count as events.
+        self.assertEqual(len(marked),30)
+
+    def test_answer_key_other_share_of_most_expensive_hours(self):
+        hourly=pd.DataFrame({"element_id":["common"]*199+["rare"],"shadow_price":np.arange(1.,201.)})
+        result=other_top_share(hourly,{"rare"})
+        self.assertEqual(result["n"],2)  # The hours priced 199 and 200.
+        self.assertAlmostEqual(result["count_share"],.5)
+        self.assertAlmostEqual(result["value_share"],200/399)
+
+    def test_answer_key_blank_check_compares_extreme_intervals(self):
+        stamps=pd.date_range("2025-01-01",periods=10,freq="h",tz="UTC")
+        blanks=pd.Series(np.arange(1,11),index=stamps)
+        result=blank_price_check(blanks,blanks*2.,pd.Series(1.,index=stamps))
+        self.assertAlmostEqual(result["pearson"],1.)
+        self.assertAlmostEqual(result["pearson_weighted"],1.)
+        self.assertEqual((result["n_top"],result["n_bottom"]),(1,1))
+        self.assertAlmostEqual(result["top_rmse"],20.)
+        self.assertAlmostEqual(result["bottom_rmse"],2.)
+        self.assertEqual([part["n"] for part in result["within"]],[10])
+        with self.assertRaises(ValueError):  # Intervals missing from one input are not silently dropped.
+            blank_price_check(blanks,blanks.iloc[1:]*2.,pd.Series(1.,index=stamps))
+
+    def test_answer_key_ptdf_range_and_own_contribution(self):
+        stamps=pd.to_datetime(["2025-09-30 23:00","2025-10-01 00:00","2025-10-01 00:15","2025-10-01 00:30","2025-10-01 00:45"],utc=True)
+        duration=pd.Series([1.,.25,.25,.25,.25],index=stamps)
+        rows=[(stamps[0],"A",10.,.2,-.3),(stamps[2],"A",40.,.5,-.5),(stamps[0],"cable",50.,0.,0.)]
+        rows+=[(stamp,"B",8.,.1,.1) for stamp in stamps[1:]]
+        binding=pd.DataFrame(rows,columns=["timestamp","element_id","shadowPrice","ptdf_DK1","ptdf_SE4"])
+        membership=pd.Series({"A":"1","B":"1","cable":"2"})
+        marked,_=add_events(group_hours(hourly_rollup(binding,duration),membership))
+        stats=group_ptdf_stats(binding,duration,marked,membership)
+        self.assertAlmostEqual(stats.loc["1","ptdf_range_median"],.75)  # Ranges of 0.5 and 1.0 on the top element.
+        self.assertAlmostEqual(stats.loc["1","own_contribution_median"],7.5)  # Spreads of 5 and 10; B moves both zones equally.
+        self.assertAlmostEqual(stats.loc["2","ptdf_range_median"],0.)  # No exposure in these zones: no contribution.
+        self.assertAlmostEqual(stats.loc["2","own_contribution_mean"],0.)
 
 
 if __name__ == "__main__":
