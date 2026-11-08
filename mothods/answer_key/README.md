@@ -20,7 +20,7 @@ results below always match the last run. Timestamps are UTC.
 4. Group-hour values: `sp_max` (highest hourly element price), `sp_sum`, `n_binding_elements`, `top_element`.
 5. Threshold: the 95th percentile of `sp_max` over the group's binding hours. Event means `sp_max >= threshold`.
 
-**The thresholds use the full period, so this is a descriptive key.** Step 7 must recompute them on its training window.
+**These full-period thresholds make a descriptive key.** Step 7 uses the year 1 labels described below instead.
 
 ## Assumptions to check
 
@@ -32,6 +32,38 @@ results below always match the last run. Timestamps are UTC.
 - The PTDF range in check e uses the top element's highest-priced binding CNEC in each event hour. The group's own
   contribution sums every binding row of the group, averaged over the hour by duration.
 
+## Step 7 labels (year 1 thresholds)
+
+Each group's step 7 threshold is the 95th percentile of `sp_max` over its year 1 binding hours (2024-10-30 to
+2025-09-30), applied unchanged to year 2 (2025-10-01 to 2026-09-30). The results are in `events_y1.csv` and
+`thresholds_y1.csv`. Groups with no binding hours in year 1 have no threshold, so their columns are blank rather than 0.
+
+Step 7 uses the groups with at least 30 event hours in both years, excluding `other`: 1, 2, 3, 4, 5, 7, 16, 21, 23, 37. In
+`thresholds_y1.csv`, `link_type` is `HVDC` when the group's most frequent top event element has zero PTDF on all 12 zones
+in every binding row, and `AC` otherwise. It is blank for `other`, which is not a single link.
+
+- **The threshold is a fixed EUR/MW level, so event rates can shift in year 2.** For example, group 5 rises to
+  49% of its binding hours. We read this as a real change in conditions rather than an effect of the
+  15-minute switch: group 5's median `sp_max` is 78 EUR/MW in year 1 and 1,680 EUR/MW in
+  February to April 2026, months after the switch. The data cannot show the cause, and such a steady level is worth
+  checking. Step 7 will be judged mainly on ranking (ROC-AUC), which does not depend on the base rate, and we will report
+  base rates for each year.
+- **The year split coincides with the 15-minute switch** at 2025-09-30 22:00 UTC, so the last two hours of year 1 are already
+  quarter-hourly. Hourly averaging makes the years comparable on the same hourly scale, but this remains a confound.
+  Only after the switch can a group bind for part of an hour, which lowers its hourly value: 23% of year 2
+  binding group-hours bound for fewer than four quarters.
+
+## Limitation of the Phase 1 attribution
+
+HVDC links (SwePol, NordBalt, Baltic Cable, Konti-Skan, Fenno-Skan, SydVästlänken, EstLink) have zero PTDFs on all 12 real
+zones in `jao.csv`. Their limits most likely act through virtual-zone PTDF columns, which `main.py` drops by keeping only
+the 12 real-zone columns. The raw JAO files are not on this machine, so those columns could not be inspected.
+
+As a result, the Phase 1 attribution table (`mothods/price_decomposition/attribution.csv`) gives these links zero direct
+contribution even when they bind. **A zero there does not mean the link is unimportant.** This limits how the attribution
+can be read, not the price reconstruction itself: the 12 zonal prices still reconstruct with a median RMSE of
+0.18 EUR/MWh without those columns.
+
 ## Outputs
 
 | File | Contents |
@@ -40,6 +72,8 @@ results below always match the last run. Timestamps are UTC.
 | `group_hourly.csv` | Long format, binding hours only: timestamp, group, sp_max, sp_sum, n_binding_elements, top_element, event |
 | `thresholds.csv` | One row per group: type, members, TSOs, binding hours, threshold, event hours overall and per winter, most frequent event element |
 | `events_by_month.png` | Event hours per month for the multi-element communities |
+| `events_y1.csv` | Step 7 labels: like `events.csv`, using each group's year 1 threshold; blank for groups with no threshold |
+| `thresholds_y1.csv` | One row per group: step 7 flag, link type, year 1 threshold and, per year, binding hours, event hours and event share of binding hours |
 
 ## Results of the last run
 
@@ -104,7 +138,7 @@ e. Nordic spread (max-min across 12 zones, EUR/MWh), event vs other binding hour
    group 43: mean 346.2 vs 131.0; median 326.1 vs 117.8; ptdf range 0.091; own median 105.2, own mean 121.7 (6 event hours, 104 other)
    group other: mean 189.9 vs 104.5; median 169.6 vs 99.3; ptdf range 0.115; own median 96.4, own mean 118.1 (170 event hours, 3215 other)
    multi-element communities not wider on both mean and median: 3, 5, 6, 7
-f. Groups with at least 30 event hours in both winters (winter 1 / winter 2):
+f. Groups with at least 30 event hours in both winters (winter 1 / winter 2), full-period thresholds:
    21: 83 / 60 (single-element community)
    23: 104 / 56 (single-element community)
 g. Blank JAO shadow prices vs price reconstruction RMSE (intervals.csv, price_decomposition/validation.csv):
@@ -114,4 +148,18 @@ g. Blank JAO shadow prices vs price reconstruction RMSE (intervals.csv, price_de
    caution: the top 10% are 100% quarter-hourly and the bottom 10% are 0% quarter-hourly, so that contrast partly compares the two periods. Within each period:
    quarter-hourly intervals (n=35,048): Pearson 0.011, Spearman 0.165, mean RMSE 2.685 EUR/MWh
    hourly intervals (n=8,062): Pearson 0.190, Spearman 0.151, mean RMSE 2.103 EUR/MWh
+h. Year 1 labels: events_y1.csv has 16,824 rows, duplicates 0, matches timeline True
+   year 1 event hours within 1 hour of 5% of binding hours: 37 of 37 groups with a threshold
+   no year 1 binding hours, so no threshold and a blank column: 9, 10, 20, 24, 32, 35, 38
+   step 7 groups (type; threshold EUR/MW; year 1 event hours, share of binding hours; year 2 event hours, share of binding hours):
+   group 1 (HVDC): 1084.7; 344, 5.0%; 152, 3.5%
+   group 2 (AC): 705.3; 131, 5.0%; 61, 1.7%
+   group 3 (HVDC): 1668.1; 256, 5.0%; 163, 5.3%
+   group 4 (AC): 338.0; 73, 5.1%; 394, 8.4%
+   group 5 (HVDC): 1625.9; 190, 5.0%; 1666, 49.3%
+   group 7 (AC): 68.8; 134, 5.0%; 269, 10.8%
+   group 16 (AC): 98.3; 241, 5.0%; 429, 8.8%
+   group 21 (HVDC): 178.9; 119, 5.0%; 145, 3.8%
+   group 23 (AC): 141.2; 202, 5.0%; 67, 2.0%
+   group 37 (AC): 109.5; 34, 5.1%; 90, 10.9%
 ```

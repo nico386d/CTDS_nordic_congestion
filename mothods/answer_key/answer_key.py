@@ -20,9 +20,10 @@ OTHER = "other"
 MULTI, SINGLE = "multi-element community", "single-element community"
 OTHER_LABEL = "other (rare elements, not a single bottleneck)"
 QUANTILE = .95
-MIN_WINTER_EVENTS = 30
+MIN_PERIOD_EVENTS = 30
 OTHER_FLAG_SHARE = .10  # Our own cutoff for calling the "other" share large.
 WINTERS = {"winter1": ("2024-12-01", "2025-03-01"), "winter2": ("2025-12-01", "2026-03-01")}  # UTC, end exclusive
+YEARS = {"y1": ("2024-10-30", "2025-10-01"), "y2": ("2025-10-01", "2026-10-01")}  # UTC, end exclusive
 
 
 def binding_rows(jao, threshold=BINDING_THRESHOLD):
@@ -57,19 +58,25 @@ def group_hours(hourly, membership):
         n_binding_elements=("element_id", "size"), top_element=("element_id", "first"))
 
 
-def add_events(group_hourly, quantile=QUANTILE):
-    """Per group, threshold = quantile of sp_max over binding hours. Event = sp_max >= threshold."""
+def add_events(group_hourly, quantile=QUANTILE, fit_window=None):
+    """Per group, threshold = quantile of sp_max over binding hours. Event = sp_max >= threshold.
+
+    With fit_window, thresholds use only that window's binding hours and apply unchanged to all hours.
+    A group with no binding hours in the window has no threshold and no events."""
     binding = group_hourly.loc[group_hourly.sp_max.gt(0)]
-    thresholds = binding.groupby("group").sp_max.quantile(quantile).rename("threshold")
+    fit = binding if fit_window is None else binding.loc[in_window(binding.timestamp, fit_window)]
+    thresholds = fit.groupby("group").sp_max.quantile(quantile).rename("threshold")
     return binding.assign(event=binding.sp_max.ge(binding.group.map(thresholds))), thresholds
 
 
-def event_table(marked, hours, groups):
-    """Every hour of the timeline by every group, 1 where the group had an event."""
+def event_table(marked, hours, groups, unlabelled=()):
+    """Every hour of the timeline by every group, 1 where the group had an event. Unlabelled groups stay blank."""
     hits = marked.loc[marked.event]
     table = pd.crosstab(hits.timestamp, hits.group).reindex(index=hours, columns=groups, fill_value=0).astype(int)
     if table.gt(1).any().any():
         raise ValueError("A group has more than one row in an hour")
+    for group in unlabelled:
+        table[group] = pd.NA
     table.index.name, table.columns.name = "timestamp", None
     return table
 
@@ -99,6 +106,60 @@ def summary_table(marked, thresholds, nodes, other_elements):
         row["top_event_element"] = hits.top_element.mode().iloc[0] if len(hits) else pd.NA
         rows.append(row)
     return pd.DataFrame(rows)
+
+
+def zero_ptdf_elements(binding):
+    """Elements whose PTDF is exactly zero on every zone in every binding row."""
+    columns = [column for column in binding if column.startswith("ptdf_")]
+    largest = binding[columns].abs().max(axis=1).groupby(binding.element_id).max()
+    return set(largest.index[largest.eq(0)])
+
+
+def year_one_table(marked, thresholds, summary, zero_ptdf):
+    """One row per group for the step 7 labels: the year 1 threshold and, per year, event hours and share of binding hours."""
+    rows = []
+    for _, info in summary.iterrows():
+        group = info["group"]
+        data = marked.loc[marked.group.eq(group)]
+        labelled = group in thresholds.index
+        hits = data.loc[data.event]
+        top = hits.top_element.mode().iloc[0] if len(hits) else np.nan
+        link = np.nan if group == OTHER or not len(hits) else "HVDC" if top in zero_ptdf else "AC"
+        row = {"group": group, "group_type": info["group_type"], "link_type": link, "top_event_element": top,
+               "threshold": thresholds.get(group, np.nan)}
+        for year, window in YEARS.items():
+            part = data.loc[in_window(data.timestamp, window)]
+            row[f"binding_hours_{year}"] = len(part)
+            row[f"event_hours_{year}"] = int(part.event.sum()) if labelled else np.nan
+            row[f"event_share_{year}"] = part.event.mean() if labelled and len(part) else np.nan
+        rows.append(row)
+    table = pd.DataFrame(rows).astype({"event_hours_y1": "Int64", "event_hours_y2": "Int64"})
+    enough = table.event_hours_y1.ge(MIN_PERIOD_EVENTS).fillna(False) & table.event_hours_y2.ge(MIN_PERIOD_EVENTS).fillna(False)
+    table.insert(2, "step7_group", (enough & table.group.ne(OTHER)).astype(bool))
+    return table
+
+
+def partial_hour_share(binding, membership, window):
+    """Share of a window's binding group-hours in which the group bound for fewer than four quarter-hours."""
+    rows = binding.loc[in_window(binding.timestamp, window)]
+    keys = [rows.timestamp.dt.floor("h").rename("hour"), rows.element_id.map(membership).fillna(OTHER).rename("group")]
+    return rows.timestamp.groupby(keys).nunique().lt(4).mean()
+
+
+def year_one_lines(table, hours):
+    """Printable results for the year 1 labels, reading the saved file back."""
+    saved = pd.read_csv(HERE / "events_y1.csv", index_col="timestamp", parse_dates=["timestamp"])
+    labelled = table.loc[table.threshold.notna()]
+    within = labelled.event_hours_y1.astype(float).sub(.05 * labelled.binding_hours_y1).abs().le(1)
+    lines = [f"h. Year 1 labels: events_y1.csv has {len(saved):,} rows, duplicates {int(saved.index.has_duplicates)}, "
+             f"matches timeline {saved.index.as_unit(hours.unit).equals(hours)}",
+             f"   year 1 event hours within 1 hour of 5% of binding hours: {int(within.sum())} of {len(labelled)} groups with a threshold",
+             "   no year 1 binding hours, so no threshold and a blank column: " + (", ".join(table.loc[table.threshold.isna(), "group"]) or "none"),
+             "   step 7 groups (type; threshold EUR/MW; year 1 event hours, share of binding hours; year 2 event hours, share of binding hours):"]
+    for row in table.loc[table.step7_group].itertuples():
+        lines.append(f"   group {row.group} ({row.link_type}): {row.threshold:.1f}; {row.event_hours_y1}, {row.event_share_y1:.1%}; "
+                     f"{row.event_hours_y2}, {row.event_share_y2:.1%}")
+    return lines
 
 
 def other_top_share(hourly, other_elements, share=.01):
@@ -254,8 +315,8 @@ def run_checks(events, hours, nodes, marked, binding, duration, hourly, other_el
     say("   multi-element communities not wider on both mean and median: "
         + (", ".join(table.loc[table.group.isin(multi) & ~table.wider, "group"]) or "none"))
 
-    candidates = summary.loc[summary.event_hours_winter1.ge(MIN_WINTER_EVENTS) & summary.event_hours_winter2.ge(MIN_WINTER_EVENTS), "group"]
-    say(f"f. Groups with at least {MIN_WINTER_EVENTS} event hours in both winters (winter 1 / winter 2):")
+    candidates = summary.loc[summary.event_hours_winter1.ge(MIN_PERIOD_EVENTS) & summary.event_hours_winter2.ge(MIN_PERIOD_EVENTS), "group"]
+    say(f"f. Groups with at least {MIN_PERIOD_EVENTS} event hours in both winters (winter 1 / winter 2), full-period thresholds:")
     for group in candidates:
         say("   " + format_group(group, summary))
     if candidates.empty:
@@ -297,7 +358,7 @@ results below always match the last run. Timestamps are UTC.
 4. Group-hour values: `sp_max` (highest hourly element price), `sp_sum`, `n_binding_elements`, `top_element`.
 5. Threshold: the 95th percentile of `sp_max` over the group's binding hours. Event means `sp_max >= threshold`.
 
-**The thresholds use the full period, so this is a descriptive key.** Step 7 must recompute them on its training window.
+**These full-period thresholds make a descriptive key.** Step 7 uses the year 1 labels described below instead.
 
 ## Assumptions to check
 
@@ -309,6 +370,38 @@ results below always match the last run. Timestamps are UTC.
 - The PTDF range in check e uses the top element's highest-priced binding CNEC in each event hour. The group's own
   contribution sums every binding row of the group, averaged over the hour by duration.
 
+## Step 7 labels (year 1 thresholds)
+
+Each group's step 7 threshold is the 95th percentile of `sp_max` over its year 1 binding hours (2024-10-30 to
+2025-09-30), applied unchanged to year 2 (2025-10-01 to 2026-09-30). The results are in `events_y1.csv` and
+`thresholds_y1.csv`. Groups with no binding hours in year 1 have no threshold, so their columns are blank rather than 0.
+
+Step 7 uses the groups with at least {min_events} event hours in both years, excluding `other`: {step7}. In
+`thresholds_y1.csv`, `link_type` is `HVDC` when the group's most frequent top event element has zero PTDF on all 12 zones
+in every binding row, and `AC` otherwise. It is blank for `other`, which is not a single link.
+
+- **The threshold is a fixed EUR/MW level, so event rates can shift in year 2.** For example, group 5 rises to
+  {group5_share:.0%} of its binding hours. We read this as a real change in conditions rather than an effect of the
+  15-minute switch: group 5's median `sp_max` is {group5_year1:,.0f} EUR/MW in year 1 and {group5_peak:,.0f} EUR/MW in
+  February to April 2026, months after the switch. The data cannot show the cause, and such a steady level is worth
+  checking. Step 7 will be judged mainly on ranking (ROC-AUC), which does not depend on the base rate, and we will report
+  base rates for each year.
+- **The year split coincides with the 15-minute switch** at {switch} UTC, so the last two hours of year 1 are already
+  quarter-hourly. Hourly averaging makes the years comparable on the same hourly scale, but this remains a confound.
+  Only after the switch can a group bind for part of an hour, which lowers its hourly value: {partial:.0%} of year 2
+  binding group-hours bound for fewer than four quarters.
+
+## Limitation of the Phase 1 attribution
+
+HVDC links (SwePol, NordBalt, Baltic Cable, Konti-Skan, Fenno-Skan, SydVästlänken, EstLink) have zero PTDFs on all 12 real
+zones in `jao.csv`. Their limits most likely act through virtual-zone PTDF columns, which `main.py` drops by keeping only
+the 12 real-zone columns. The raw JAO files are not on this machine, so those columns could not be inspected.
+
+As a result, the Phase 1 attribution table (`mothods/price_decomposition/attribution.csv`) gives these links zero direct
+contribution even when they bind. **A zero there does not mean the link is unimportant.** This limits how the attribution
+can be read, not the price reconstruction itself: the 12 zonal prices still reconstruct with a median RMSE of
+{median_rmse:.2f} EUR/MWh without those columns.
+
 ## Outputs
 
 | File | Contents |
@@ -317,6 +410,8 @@ results below always match the last run. Timestamps are UTC.
 | `group_hourly.csv` | Long format, binding hours only: timestamp, group, sp_max, sp_sum, n_binding_elements, top_element, event |
 | `thresholds.csv` | One row per group: type, members, TSOs, binding hours, threshold, event hours overall and per winter, most frequent event element |
 | `events_by_month.png` | Event hours per month for the multi-element communities |
+| `events_y1.csv` | Step 7 labels: like `events.csv`, using each group's year 1 threshold; blank for groups with no threshold |
+| `thresholds_y1.csv` | One row per group: step 7 flag, link type, year 1 threshold and, per year, binding hours, event hours and event share of binding hours |
 
 ## Results of the last run
 
@@ -350,7 +445,9 @@ def main():
     hours = duration.resample("h").sum().index
     other_elements = set(hourly.element_id) - set(nodes.element_id)
     membership = nodes.set_index("element_id").group
-    marked, thresholds = add_events(group_hours(hourly, membership))
+    group_rows = group_hours(hourly, membership)
+    marked, thresholds = add_events(group_rows)
+    marked_y1, thresholds_y1 = add_events(group_rows, fit_window=YEARS["y1"])
     groups = group_order(nodes.group)
     rank = {group: i for i, group in enumerate(groups)}
     marked = marked.assign(_rank=marked.group.map(rank)).sort_values(["timestamp", "_rank"]).drop(columns="_rank")
@@ -372,7 +469,23 @@ def main():
     ptdf_stats = group_ptdf_stats(binding, duration, marked, membership)
     lines, summary = run_checks(events, hours, nodes, marked, binding, duration, hourly, other_elements, spread, ptdf_stats, blank)
     plot_monthly(events, summary)
-    (HERE / "README.md").write_text(README.format(flag_share=OTHER_FLAG_SHARE, results="\n".join(notes + lines)), encoding="utf-8")
+
+    event_table(marked_y1, hours, groups, [group for group in groups if group not in thresholds_y1.index]).to_csv(HERE / "events_y1.csv")
+    table_y1 = year_one_table(marked_y1, thresholds_y1, summary, zero_ptdf_elements(binding))
+    table_y1.to_csv(HERE / "thresholds_y1.csv", index=False)
+    lines_y1 = year_one_lines(table_y1, hours)
+    for line in lines_y1:
+        print(line, flush=True)
+
+    group5 = marked_y1.loc[marked_y1.group.eq("5")]
+    (HERE / "README.md").write_text(README.format(
+        flag_share=OTHER_FLAG_SHARE, min_events=MIN_PERIOD_EVENTS, step7=", ".join(table_y1.loc[table_y1.step7_group, "group"]),
+        group5_share=table_y1.set_index("group").event_share_y2["5"],
+        group5_year1=group5.loc[in_window(group5.timestamp, YEARS["y1"]), "sp_max"].median(),
+        group5_peak=group5.loc[in_window(group5.timestamp, ("2026-02-01", "2026-05-01")), "sp_max"].median(),
+        switch=duration.index[duration.eq(.25)][0].strftime("%Y-%m-%d %H:%M"),
+        partial=partial_hour_share(binding, membership, YEARS["y2"]), median_rmse=rmse.median(),
+        results="\n".join(notes + lines + lines_y1)), encoding="utf-8")
     print(f"Saved results in {HERE}", flush=True)
 
 

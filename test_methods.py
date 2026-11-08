@@ -5,8 +5,9 @@ import numpy as np
 import pandas as pd
 
 from main import build_binding_matrix
-from mothods.answer_key.answer_key import (add_events, binding_rows, blank_price_check, event_table, group_hours,
-                                           group_ptdf_stats, hourly_rollup, other_top_share)
+from mothods.answer_key.answer_key import (YEARS, add_events, binding_rows, blank_price_check, event_table, group_hours,
+                                           group_ptdf_stats, hourly_rollup, other_top_share, partial_hour_share,
+                                           year_one_table, zero_ptdf_elements)
 from mothods.frequent_itemsets.frequent_itemsets import apriori, tables
 from mothods.graph_clustering.graph_clustering import build_graph
 from mothods.price_decomposition.price_decomposition import decompose
@@ -144,6 +145,44 @@ class MethodTests(unittest.TestCase):
         self.assertAlmostEqual(stats.loc["1","own_contribution_median"],7.5)  # Spreads of 5 and 10; B moves both zones equally.
         self.assertAlmostEqual(stats.loc["2","ptdf_range_median"],0.)  # No exposure in these zones: no contribution.
         self.assertAlmostEqual(stats.loc["2","own_contribution_mean"],0.)
+
+    def test_answer_key_year_one_threshold_applies_unchanged_to_year_two(self):
+        y1=pd.date_range("2025-01-01",periods=700,freq="h",tz="UTC")
+        y2=pd.date_range("2026-01-01",periods=50,freq="h",tz="UTC")
+        def rows(group,element):
+            prices=list(np.arange(1.,701.))+[1000.]*40+[1.]*10
+            return pd.DataFrame({"timestamp":y1.append(y2),"group":group,"sp_max":prices,"top_element":element})
+        late=pd.DataFrame({"timestamp":y2[:5],"group":"late","sp_max":9.,"top_element":"line"})
+        hourly=pd.concat([rows("1","cable"),rows("3","line"),rows("other","line"),late],ignore_index=True)
+        marked,thresholds=add_events(hourly,fit_window=YEARS["y1"])
+        self.assertAlmostEqual(thresholds["1"],665.05)  # Year 2's high prices do not move it.
+        self.assertNotIn("late",thresholds.index)
+
+        summary=pd.DataFrame({"group":["1","3","late","other"],"group_type":["community"]*3+["rare"]})
+        table=year_one_table(marked,thresholds,summary,{"cable"}).set_index("group")
+        self.assertEqual((int(table.event_hours_y1["1"]),int(table.event_hours_y2["1"])),(35,40))
+        self.assertAlmostEqual(table.event_share_y1["1"],.05)
+        self.assertAlmostEqual(table.event_share_y2["1"],.8)
+        self.assertEqual((table.link_type["1"],table.link_type["3"]),("HVDC","AC"))
+        self.assertTrue(pd.isna(table.link_type["other"]))
+        self.assertEqual(table.step7_group.to_dict(),{"1":True,"3":True,"late":False,"other":False})
+        self.assertEqual(int(table.binding_hours_y2["late"]),5)  # Binding is known; events are not.
+        self.assertTrue(pd.isna(table.event_hours_y2["late"]))
+
+        events=event_table(marked,y2[:2],["1","late"],["late"])
+        self.assertEqual(events["1"].tolist(),[1,1])
+        self.assertTrue(events["late"].isna().all())  # Missing stays missing, not 0.
+
+    def test_answer_key_zero_ptdf_elements_and_partial_hours(self):
+        stamps=pd.date_range("2026-01-01",periods=4,freq="15min",tz="UTC")
+        binding=pd.DataFrame({"timestamp":stamps,"element_id":["cable","cable","mixed","mixed"],
+                              "ptdf_DK1":[0.,0.,0.,.2],"ptdf_SE4":[0.,0.,0.,0.]})
+        self.assertEqual(zero_ptdf_elements(binding),{"cable"})
+
+        whole=pd.DataFrame({"timestamp":stamps,"element_id":"A"})
+        part=pd.DataFrame({"timestamp":stamps[:1],"element_id":"B"})
+        share=partial_hour_share(pd.concat([whole,part],ignore_index=True),pd.Series({"A":"1","B":"2"}),YEARS["y2"])
+        self.assertAlmostEqual(share,.5)
 
 
 if __name__ == "__main__":
