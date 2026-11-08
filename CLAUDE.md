@@ -19,7 +19,7 @@ Question: What creates Nordic zonal price spreads, and can it be seen coming?
 - PTDF: the share of a zone's net position that flows over a CNEC. Zone price = reference price − sum(PTDF × shadow price).
 - RAM: remaining available margin per CNEC, published in the flow-based domain before the auction. It can be used as a predictor.
 - element_id = "TSO|resolved element name" (built in main.py). Groups are the Louvain communities in mothods/graph_clustering/nodes.csv.
-- One k-means pattern (SwePol SE4→PL, Baltic Cable SE4→DE and Snitt 2 SE2→SE3 binding together) covered about 73% of Dec 2024–Feb 2025 hours but about 0.2% of Dec 2025–Feb 2026 hours. Expect the two winters to differ.
+- The SwePol–Baltic Cable–Snitt 2 pattern, a k-means cluster (SwePol SE4→PL, Baltic Cable SE4→DE and Snitt 2 SE2→SE3), covered about 73% of Dec 2024–Feb 2025 hours but about 0.2% of Dec 2025–Feb 2026 hours. Within this pattern the three bind 84%, 77% and 48% of the time; all three bind in the same hour in 25% of winter 1 hours. Expect the two winters to differ.
 
 ## Repo conventions
 - The folder name `mothods` is intentional.
