@@ -32,23 +32,36 @@ results below always match the last run. Timestamps are UTC.
 - The PTDF range in check e uses the top element's highest-priced binding CNEC in each event hour. The group's own
   contribution sums every binding row of the group, averaged over the hour by duration.
 
-## Step 7 labels (year 1 thresholds)
+## Step 7 labels (per-element thresholds from year 1)
 
-Each group's step 7 threshold is the 95th percentile of `sp_max` over its year 1 binding hours (2024-10-30 to
-2025-09-30), applied unchanged to year 2 (2025-10-01 to 2026-09-30). The results are in `events_y1.csv` and
-`thresholds_y1.csv`. Groups with no binding hours in year 1 have no threshold, so their columns are blank rather than 0.
+Each element's threshold is the 95th percentile of its own hourly shadow price over its year 1 binding hours (2024-10-30
+to 2025-09-30), applied unchanged to year 2 (2025-10-01 to 2026-09-30). A group has an event in an hour when any
+qualifying member is at or above its own threshold, so one high-priced member no longer decides every event in its group.
+The labels are in `events_y1.csv` and in the `event_y1` column of `group_hourly.csv`. The full-period `event` column and
+`events.csv` stay as the descriptive version.
 
-Step 7 uses the groups with at least 30 event hours in both years, excluding `other`: 1, 2, 3, 4, 5, 7, 16, 21, 23, 37. In
-`thresholds_y1.csv`, `link_type` is `HVDC` when the group's most frequent top event element has zero PTDF on all 12 zones
+**Assumptions.** An element can fire events only if it has at least 100 year 1 binding hours and its threshold is
+at least 10 EUR/MW. `element_thresholds_y1.csv` lists every element's threshold and why it was excluded. A
+group with no qualifying member has no labels, so its columns are blank rather than 0.
+
+**Outage flag.** The `outage` column in `group_hourly.csv` marks event hours where a firing element has zero PTDFs on all
+12 zones and an hourly shadow price of at least 1,500 EUR/MW. `thresholds_y1.csv` reports these hours and
+their share of event hours per group and year.
+
+Step 7 uses the groups with at least 30 event hours in both years, excluding `other`: 1, 2, 3, 4, 5, 6, 16, 21, 23, 37, 42. In
+`thresholds_y1.csv`, `link_type` is `HVDC` when the group's most frequently firing element has zero PTDF on all 12 zones
 in every binding row, and `AC` otherwise. It is blank for `other`, which is not a single link.
 
-- **The threshold is a fixed EUR/MW level, so event rates can shift in year 2.** For example, group 5 rises to
-  49% of its binding hours. We read this as a real change in conditions rather than an effect of the
-  15-minute switch: group 5's median `sp_max` is 78 EUR/MW in year 1 and 1,680 EUR/MW in
-  February to April 2026, months after the switch. This coincides with a SwePol cable fault reported by PSE on
-  13 Feb 2026; we haven't confirmed the return date. Shadow prices during the fault (about 1,700 EUR/MW) are far above
-  any plausible SE4-PL price gap, so treat them as a capacity-cut signal, not a euro value. Step 7 will be judged mainly
-  on ranking (ROC-AUC), which does not depend on the base rate, and we will report base rates for each year.
+- **The thresholds are fixed EUR/MW levels, so event rates can shift in year 2.** For example, the SwePol group (group
+  3) is at 31% of its binding hours in year 2. We read this as a real change in conditions rather
+  than an effect of the 15-minute switch: that group's median `sp_max` is 67 EUR/MW in year 1 and
+  1,674 EUR/MW in February to April 2026, months after the switch. The ~1,700 EUR/MW level appears when a
+  zero-PTDF link has no usable capacity. For SwePol it coincides with planned maintenance (22 Sep–1 Oct 2025, per an MNI
+  report) and with a cable fault reported by PSE on the night of 13 Feb 2026. The jump starts with the 13 Feb delivery
+  day, which was auctioned before the reported fault, so that timing isn't fully explained. Shadow prices during the
+  fault (about 1,700 EUR/MW) are far above any plausible SE4-PL price gap, so treat them as a capacity-cut signal, not a
+  euro value. Step 7 will be judged mainly on ranking (ROC-AUC), which does not depend on the base rate, and we will
+  report base rates for each year.
 - **The year split coincides with the 15-minute switch** at 2025-09-30 22:00 UTC, so the last two hours of year 1 are already
   quarter-hourly. Hourly averaging makes the years comparable on the same hourly scale, but this remains a confound.
   Only after the switch can a group bind for part of an hour, which lowers its hourly value: 23% of year 2
@@ -70,11 +83,12 @@ can be read, not the price reconstruction itself: the 12 zonal prices still reco
 | File | Contents |
 | --- | --- |
 | `events.csv` | Every hour by every group, 1 for an event and 0 otherwise |
-| `group_hourly.csv` | Long format, binding hours only: timestamp, group, sp_max, sp_sum, n_binding_elements, top_element, event |
+| `group_hourly.csv` | Long format, binding hours only: timestamp, group, sp_max, sp_sum, n_binding_elements, top_element, event, and the step 7 columns event_y1, n_firing_elements, firing_elements, outage |
 | `thresholds.csv` | One row per group: type, members, TSOs, binding hours, threshold, event hours overall and per winter, most frequent event element |
 | `events_by_month.png` | Event hours per month for the multi-element communities |
-| `events_y1.csv` | Step 7 labels: like `events.csv`, using each group's year 1 threshold; blank for groups with no threshold |
-| `thresholds_y1.csv` | One row per group: step 7 flag, link type, year 1 threshold and, per year, binding hours, event hours and event share of binding hours |
+| `events_y1.csv` | Step 7 labels: like `events.csv`, using the per-element year 1 rule; blank for groups with no qualifying element |
+| `element_thresholds_y1.csv` | One row per binding element: group, type, year 1 binding hours, threshold, whether it qualifies and why not |
+| `thresholds_y1.csv` | One row per group: step 7 flag, link type, qualifying elements, threshold range and, per year, binding hours, event hours, event share of binding hours, outage hours and outage share of event hours |
 
 ## Results of the last run
 
@@ -83,8 +97,8 @@ Physical binding rows kept: 263,414. Physical rows below -1e-6, left out: 0.
 Element-intervals with more than one binding CNEC (summed): 773 of 262,632 (0.3%).
 Blank JAO shadow prices treated as non-binding: 46,252,530 of 51,235,003 CNEC rows.
 a. events.csv: 16,824 rows, duplicates 0, gaps 0, matches timeline True, values only 0/1 True
-b. Group members: 108 listed, 108 unique, equals nodes.csv True, nodes.csv size 108; communities with no binding hours: 0
-c. Event hours vs 5% of binding hours: 44 of 44 groups within 1 hour of 5%; outside (ties): none
+b. Group members: 107 listed, 107 unique, equals nodes.csv True, nodes.csv size 107; members with no binding rows in jao.csv: 0; communities with no binding hours: 0
+c. Event hours vs 5% of binding hours: 46 of 46 groups within 1 hour of 5%; outside (ties): none
 d. Coverage of duration-weighted shadow price: grouped 97.4%, other 2.6% (176 elements); not flagged
    other, largest: ENERGINET|1 - Terminal: E_KAE-LYK_2: 0.16%
    other, largest: SVK|SVP T7 - Terminal: XfmrT 145: 0.15%
@@ -94,14 +108,14 @@ d. Coverage of duration-weighted shadow price: grouped 97.4%, other 2.6% (176 el
    top 1% most expensive binding element-hours (1,179 at or above 1715.9 EUR/MW): other is 0.8% of them and 1.0% of their shadow price
 e. Nordic spread (max-min across 12 zones, EUR/MWh), event vs other binding hours, with PTDF diagnostics over event hours:
    ptdf range = median max-min PTDF across zones on the top element; own = max-min across zones of the group's -PTDF x shadow price
-   group 1: mean 121.8 vs 102.0; median 97.2 vs 96.2; ptdf range 0.000; own median 10.2, own mean 57.5 (563 event hours, 10678 other)
+   group 1: mean 92.7 vs 103.7; median 89.2 vs 97.1; ptdf range 0.000; own median 3.4, own mean 34.7 (445 event hours, 8443 other)
    group 2: mean 165.5 vs 100.6; median 154.8 vs 96.5; ptdf range 0.196; own median 145.5, own mean 158.0 (310 event hours, 5887 other)
-   group 3: mean 74.4 vs 95.3; median 69.1 vs 90.4; ptdf range 0.000; own median 0.0, own mean 4.2 (411 event hours, 7791 other)
-   group 4: mean 148.4 vs 83.0; median 148.8 vs 84.5; ptdf range 0.038; own median 39.4, own mean 65.4 (306 event hours, 5803 other)
-   group 5: mean 96.3 vs 100.8; median 95.8 vs 96.2; ptdf range 0.000; own median 0.0, own mean 10.7 (359 event hours, 6806 other)
-   group 6: mean 82.5 vs 97.7; median 78.2 vs 92.3; ptdf range 0.000; own median 0.0, own mean 2.1 (338 event hours, 6409 other)
-   group 7: mean 85.4 vs 85.5; median 74.9 vs 82.9; ptdf range 0.304; own median 49.2, own mean 58.9 (259 event hours, 4911 other)
-   group 8: mean 162.2 vs 83.9; median 143.9 vs 76.6; ptdf range 0.127; own median 52.7, own mean 108.6 (87 event hours, 1646 other)
+   group 3: mean 89.2 vs 100.4; median 93.4 vs 95.9; ptdf range 0.000; own median 0.0, own mean 11.2 (528 event hours, 10023 other)
+   group 4: mean 74.4 vs 95.3; median 69.1 vs 90.4; ptdf range 0.000; own median 0.0, own mean 4.2 (411 event hours, 7791 other)
+   group 5: mean 148.4 vs 83.0; median 148.8 vs 84.5; ptdf range 0.038; own median 39.4, own mean 65.4 (306 event hours, 5803 other)
+   group 6: mean 85.4 vs 85.5; median 74.9 vs 82.9; ptdf range 0.304; own median 49.2, own mean 58.9 (259 event hours, 4911 other)
+   group 7: mean 162.2 vs 83.9; median 143.9 vs 76.6; ptdf range 0.127; own median 52.7, own mean 108.6 (87 event hours, 1646 other)
+   group 8: mean 204.9 vs 115.1; median 174.5 vs 114.5; ptdf range 0.678; own median 121.1, own mean 125.9 (54 event hours, 1021 other)
    group 9: mean 51.7 vs 57.2; median 50.1 vs 57.2; ptdf range 0.003; own median 0.4, own mean 0.3 (7 event hours, 127 other)
    group 10: mean 104.4 vs 131.2; median 57.1 vs 85.8; ptdf range 0.039; own median 9.2, own mean 8.6 (6 event hours, 99 other)
    group 11: mean 104.3 vs 74.9; median 93.0 vs 75.0; ptdf range 0.080; own median 21.0, own mean 20.6 (8 event hours, 149 other)
@@ -135,10 +149,12 @@ e. Nordic spread (max-min across 12 zones, EUR/MWh), event vs other binding hour
    group 39: mean 163.3 vs 108.8; median 150.7 vs 97.6; ptdf range 0.245; own median 87.9, own mean 93.5 (27 event hours, 494 other)
    group 40: mean 178.9 vs 103.5; median 196.1 vs 101.4; ptdf range 0.317; own median 92.0, own mean 92.8 (6 event hours, 114 other)
    group 41: mean 74.9 vs 76.6; median 79.3 vs 78.4; ptdf range 0.126; own median 40.7, own mean 40.6 (5 event hours, 83 other)
-   group 42: mean 119.8 vs 82.8; median 113.6 vs 82.0; ptdf range 1.000; own median 77.8, own mean 99.8 (10 event hours, 171 other)
-   group 43: mean 346.2 vs 131.0; median 326.1 vs 117.8; ptdf range 0.091; own median 105.2, own mean 121.7 (6 event hours, 104 other)
+   group 42: mean 199.3 vs 104.4; median 172.4 vs 99.7; ptdf range 0.941; own median 145.7, own mean 159.1 (307 event hours, 5832 other)
+   group 43: mean 119.8 vs 82.8; median 113.6 vs 82.0; ptdf range 1.000; own median 77.8, own mean 99.8 (10 event hours, 171 other)
+   group 44: mean 184.8 vs 105.7; median 131.3 vs 98.2; ptdf range 0.393; own median 4.4, own mean 4.6 (13 event hours, 235 other)
+   group 45: mean 346.2 vs 131.0; median 326.1 vs 117.8; ptdf range 0.091; own median 105.2, own mean 121.7 (6 event hours, 104 other)
    group other: mean 189.9 vs 104.5; median 169.6 vs 99.3; ptdf range 0.115; own median 96.4, own mean 118.1 (170 event hours, 3215 other)
-   multi-element communities not wider on both mean and median: 3, 5, 6, 7
+   multi-element communities not wider on both mean and median: 1, 3, 4, 6
 f. Groups with at least 30 event hours in both winters (winter 1 / winter 2), full-period thresholds:
    21: 83 / 60 (single-element community)
    23: 104 / 56 (single-element community)
@@ -149,18 +165,29 @@ g. Blank JAO shadow prices vs price reconstruction RMSE (intervals.csv, price_de
    caution: the top 10% are 100% quarter-hourly and the bottom 10% are 0% quarter-hourly, so that contrast partly compares the two periods. Within each period:
    quarter-hourly intervals (n=35,048): Pearson 0.011, Spearman 0.165, mean RMSE 2.685 EUR/MWh
    hourly intervals (n=8,062): Pearson 0.190, Spearman 0.151, mean RMSE 2.103 EUR/MWh
-h. Year 1 labels: events_y1.csv has 16,824 rows, duplicates 0, matches timeline True
-   year 1 event hours within 1 hour of 5% of binding hours: 37 of 37 groups with a threshold
-   no year 1 binding hours, so no threshold and a blank column: 9, 10, 20, 24, 32, 35, 38
-   step 7 groups (type; threshold EUR/MW; year 1 event hours, share of binding hours; year 2 event hours, share of binding hours):
-   group 1 (HVDC): 1084.7; 344, 5.0%; 152, 3.5%
-   group 2 (AC): 705.3; 131, 5.0%; 61, 1.7%
-   group 3 (HVDC): 1668.1; 256, 5.0%; 163, 5.3%
-   group 4 (AC): 338.0; 73, 5.1%; 394, 8.4%
-   group 5 (HVDC): 1625.9; 190, 5.0%; 1666, 49.3%
-   group 7 (AC): 68.8; 134, 5.0%; 269, 10.8%
-   group 16 (AC): 98.3; 241, 5.0%; 429, 8.8%
-   group 21 (HVDC): 178.9; 119, 5.0%; 145, 3.8%
-   group 23 (AC): 141.2; 202, 5.0%; 67, 2.0%
-   group 37 (AC): 109.5; 34, 5.1%; 90, 10.9%
+h. Step 7 labels: events_y1.csv has 16,824 rows, duplicates 0, matches timeline True
+   elements: 283 bind at all; 71 have at least 100 year 1 binding hours; 69 also have a threshold of at least 10 EUR/MW and qualify
+   grouped elements only (excluding other): 71 have the hours; 69 qualify
+   qualifying elements whose year 1 firing hours are within 1 hour of 5% of their binding hours: 69 of 69
+   groups with no qualifying element, so a blank column: 7, 8, 9, 10, 11, 12, 13, 14, 15, 19, 20, 24, 25, 28, 30, 31, 32, 34, 35, 36, 38, 40, 41, 44, other
+   step 7 groups (type; qualifying of all elements; per year: event hours, share of binding hours, outage share of event hours):
+   group 1 (HVDC; 13 of 15): year 1 573, 9.1%, outage 32.3%; year 2 272, 10.5%, outage 36.8%
+   group 2 (AC; 12 of 12): year 1 194, 7.4%, outage 0.0%; year 2 359, 10.0%, outage 0.0%
+   group 3 (HVDC; 8 of 11): year 1 394, 7.9%, outage 47.5%; year 2 1744, 31.5%, outage 65.4%
+   group 4 (HVDC; 9 of 10): year 1 472, 9.2%, outage 54.7%; year 2 355, 11.5%, outage 67.0%
+   group 5 (AC; 7 of 9): year 1 91, 6.3%, outage 0.0%; year 2 1273, 27.3%, outage 0.0%
+   group 6 (HVDC; 5 of 6): year 1 150, 5.6%, outage 0.0%; year 2 120, 4.8%, outage 0.0%
+   group 16 (AC; 1 of 1): year 1 241, 5.0%, outage 0.0%; year 2 429, 8.8%, outage 0.0%
+   group 21 (HVDC; 1 of 1): year 1 119, 5.0%, outage 1.7%; year 2 145, 3.8%, outage 0.0%
+   group 23 (AC; 1 of 1): year 1 202, 5.0%, outage 0.0%; year 2 67, 2.0%, outage 0.0%
+   group 37 (AC; 1 of 1): year 1 34, 5.1%, outage 0.0%; year 2 90, 10.9%, outage 0.0%
+   group 42 (AC; 1 of 1): year 1 165, 5.0%, outage 0.0%; year 2 569, 19.9%, outage 0.0%
+   groups with outage hours (zero-PTDF firing element at or above 1,500 EUR/MW), share of event hours:
+   group 1: year 1 185 of 573, year 2 100 of 272; both years 33.7%
+   group 3: year 1 187 of 394, year 2 1141 of 1744; both years 62.1%
+   group 4: year 1 258 of 472, year 2 238 of 355; both years 60.0%
+   group 17: year 1 47 of 47, year 2 0 of 0; both years 100.0%
+   group 18: year 1 12 of 12, year 2 33 of 33; both years 100.0%
+   group 21: year 1 2 of 119, year 2 0 of 145; both years 0.8%
+   group 22: year 1 15 of 15, year 2 0 of 0; both years 100.0%
 ```
