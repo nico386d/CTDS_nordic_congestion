@@ -383,9 +383,10 @@ in every binding row, and `AC` otherwise. It is blank for `other`, which is not 
 - **The threshold is a fixed EUR/MW level, so event rates can shift in year 2.** For example, group 5 rises to
   {group5_share:.0%} of its binding hours. We read this as a real change in conditions rather than an effect of the
   15-minute switch: group 5's median `sp_max` is {group5_year1:,.0f} EUR/MW in year 1 and {group5_peak:,.0f} EUR/MW in
-  February to April 2026, months after the switch. The data cannot show the cause, and such a steady level is worth
-  checking. Step 7 will be judged mainly on ranking (ROC-AUC), which does not depend on the base rate, and we will report
-  base rates for each year.
+  February to April 2026, months after the switch. This coincides with a SwePol cable fault reported by PSE on
+  13 Feb 2026; we haven't confirmed the return date. Shadow prices during the fault (about 1,700 EUR/MW) are far above
+  any plausible SE4-PL price gap, so treat them as a capacity-cut signal, not a euro value. Step 7 will be judged mainly
+  on ranking (ROC-AUC), which does not depend on the base rate, and we will report base rates for each year.
 - **The year split coincides with the 15-minute switch** at {switch} UTC, so the last two hours of year 1 are already
   quarter-hourly. Hourly averaging makes the years comparable on the same hourly scale, but this remains a confound.
   Only after the switch can a group bind for part of an hour, which lowers its hourly value: {partial:.0%} of year 2
