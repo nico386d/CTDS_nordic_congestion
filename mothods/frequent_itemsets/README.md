@@ -22,7 +22,8 @@ Outputs beside the script:
   support, confidence and the Week 5 association-rule lift.
 - `apriori_counts.csv`, `apriori_counts.png`: algorithm counts.
 - `higher_order_sets.png`: strongest sets within the largest mined size (at least 3); set IDs refer to itemsets.csv.
-- `threshold_sensitivity.csv`: binding counts at different shadow-price cutoffs.
+- `threshold_sensitivity.csv`: binding counts at different shadow-price cutoffs,
+  written by `threshold_sensitivity.py`.
 
 Definitions, with time-weighted support:
 
@@ -44,6 +45,6 @@ Price reconstruction still uses every published nonzero value. The sensitivity
 CSV exposes this distinction. The cutoff, support and maximum size are visible
 constants in the source; this run makes no completeness claim for size 6+ sets.
 
-Current frequent counts by size: 108 singletons, 759 pairs, 1,499 triples,
-1,413 groups of four and 569 groups of five. These include 568 cross-TSO groups
+Current frequent counts by size: 107 singletons, 750 pairs, 1,499 triples,
+1,428 groups of four and 575 groups of five. These include 574 cross-TSO groups
 of five. Cross-TSO co-occurrence alone does not establish a physical connection.
