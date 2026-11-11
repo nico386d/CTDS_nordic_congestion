@@ -7,3 +7,5 @@ threadpoolctl==3.7.0
 networkx==3.7
 jupyterlab
 ipykernel
+entsoe-py>=0.8.1
+python-dotenv>=1.0
