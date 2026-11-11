@@ -42,7 +42,10 @@ qualifying member is at or above its own threshold, so one high-priced member no
 descriptive version.
 
 **Assumptions.** An element can fire events only if it has at least 100 year 1 binding hours and its threshold is
-at least 10 EUR/MW. `element_thresholds_y1.csv` lists every element's threshold and why it was excluded. A
+at least 10 EUR/MW. For zero-PTDF elements, year 1 hours at or above 1,500 EUR/MW are removed
+before the threshold and both cutoffs are applied, so the threshold reflects normal operation. Without this, most of their
+thresholds were around 1,650 EUR/MW and every event they fired was an outage, so market events on those links could not be
+found. `element_thresholds_y1.csv` lists every element's threshold, the hours removed and why an element was excluded. A
 group with no qualifying member has no labels, so its columns are blank rather than 0.
 
 **Outage flag.** The `outage` column in `group_hourly.csv` marks event hours where a firing element has zero PTDFs on all
@@ -50,13 +53,14 @@ group with no qualifying member has no labels, so its columns are blank rather t
 `thresholds_y1.csv` reports these hours and their share of event hours per group and year.
 
 Step 7 uses the groups with at least 30 market event hours in both years, excluding `other`: 1, 2, 3, 4, 5, 6, 16, 21, 23, 37, 42. In
-`thresholds_y1.csv`, `zero_ptdf_event_share` is the share of a group's event hours, over both years, in which at least
-one firing element has zero PTDFs on all 12 zones in every binding row. `link_type` is `HVDC` when that share is at least
-80%, `AC` when it is at most 20%, and `Mixed` otherwise. It is blank for `other`, which is not a single
-link, and for groups with no events. `zero_ptdf_market_event_share` is the same share over market events only.
+`thresholds_y1.csv`, `zero_ptdf_market_event_share` is the share of a group's market event hours, over both years, in which
+at least one firing element has zero PTDFs on all 12 zones in every binding row. `link_type` is `HVDC` when that share is at
+least 80%, `AC` when it is at most 20%, and `Mixed` otherwise, so it describes the step 7 target. It is
+blank for `other`, which is not a single link, and for groups with no market events. `zero_ptdf_event_share` is the same
+share over all events, including outages.
 
 - **The thresholds are fixed EUR/MW levels, so event rates can shift in year 2.** For example, the SwePol group (group
-  3) is at 31% of its binding hours in year 2. We read this as a real change in conditions rather
+  3) is at 58% of its binding hours in year 2. We read this as a real change in conditions rather
   than an effect of the 15-minute switch: that group's median `sp_max` is 67 EUR/MW in year 1 and
   1,674 EUR/MW in February to April 2026, months after the switch. The ~1,700 EUR/MW level appears to mark
   hours when a zero-PTDF link had no usable capacity; RAM data will test this. For SwePol it coincides with planned
@@ -95,7 +99,7 @@ can be read, not the price reconstruction itself: the 12 zonal prices still reco
 | `events_by_month.png` | Event hours per month for the multi-element communities |
 | `events_y1_market.csv` | **Main step 7 target:** like `events.csv`, using the per-element year 1 rule and leaving out outage hours; blank for groups with no qualifying element |
 | `events_y1.csv` | All per-element year 1 events, including outage hours; blank for groups with no qualifying element |
-| `element_thresholds_y1.csv` | One row per binding element: group, type, year 1 binding hours, threshold, whether it qualifies and why not |
+| `element_thresholds_y1.csv` | One row per binding element: group, type, year 1 binding hours and outage hours removed (zero-PTDF elements only), threshold, whether it qualifies and why not |
 | `thresholds_y1.csv` | One row per group: step 7 flag, link type and zero-PTDF event shares, qualifying elements, threshold range and, per year, binding hours, event and market event hours with their shares of binding hours, outage hours and outage share of event hours |
 
 ## Results of the last run
@@ -176,27 +180,28 @@ g. Blank JAO shadow prices vs price reconstruction RMSE (intervals.csv, price_de
 h. Step 7 labels: events_y1.csv has 16,824 rows, duplicates 0, matches timeline True
    elements: 283 bind at all; 71 have at least 100 year 1 binding hours; 69 also have a threshold of at least 10 EUR/MW and qualify
    grouped elements only (excluding other): 71 have the hours; 69 qualify
-   qualifying elements whose year 1 firing hours are within 1 hour of 5% of their binding hours: 69 of 69
+   grouped zero-PTDF elements: 14; 13 qualify after removing 1,460 year 1 hours at or above 1,500 EUR/MW
+   qualifying elements whose year 1 firing hours (outside removed hours) are within 1 hour of 5% of their binding hours: 69 of 69
    groups with no qualifying element, so a blank column: 7, 8, 9, 10, 11, 12, 13, 14, 15, 19, 20, 24, 25, 28, 30, 31, 32, 34, 35, 36, 38, 40, 41, 44, other
    step 7 groups: at least 30 market event hours in each year, excluding other
-   (type, zero-PTDF share of events; qualifying of all elements; per year: market event hours, share of binding hours; all event hours; outage share of event hours):
-   group 1 (Mixed, 34%; 13 of 15): year 1 388, 6.1%; all 573; outage 32.3%; year 2 172, 6.7%; all 272; outage 36.8%
+   (type, zero-PTDF share of market events; qualifying of all elements; per year: market event hours, share of binding hours; all event hours; outage share of event hours):
+   group 1 (Mixed, 39%; 13 of 15): year 1 535, 8.5%; all 869; outage 38.4%; year 2 345, 13.4%; all 491; outage 29.7%
    group 2 (AC, 0%; 12 of 12): year 1 194, 7.4%; all 194; outage 0.0%; year 2 359, 10.0%; all 359; outage 0.0%
-   group 3 (Mixed, 62%; 8 of 11): year 1 207, 4.1%; all 394; outage 47.5%; year 2 603, 10.9%; all 1744; outage 65.4%
-   group 4 (Mixed, 61%; 9 of 10): year 1 214, 4.2%; all 472; outage 54.7%; year 2 117, 3.8%; all 355; outage 67.0%
+   group 3 (Mixed, 29%; 8 of 11): year 1 336, 6.7%; all 812; outage 58.6%; year 2 516, 9.3%; all 3225; outage 84.0%
+   group 4 (Mixed, 47%; 9 of 10): year 1 425, 8.3%; all 853; outage 50.2%; year 2 168, 5.4%; all 588; outage 71.4%
    group 5 (AC, 0%; 7 of 9): year 1 91, 6.3%; all 91; outage 0.0%; year 2 1273, 27.3%; all 1273; outage 0.0%
    group 6 (Mixed, 42%; 5 of 6): year 1 150, 5.6%; all 150; outage 0.0%; year 2 120, 4.8%; all 120; outage 0.0%
    group 16 (AC, 0%; 1 of 1): year 1 241, 5.0%; all 241; outage 0.0%; year 2 429, 8.8%; all 429; outage 0.0%
-   group 21 (HVDC, 100%; 1 of 1): year 1 117, 4.9%; all 119; outage 1.7%; year 2 145, 3.8%; all 145; outage 0.0%
+   group 21 (HVDC, 100%; 1 of 1): year 1 119, 5.0%; all 121; outage 1.7%; year 2 150, 3.9%; all 150; outage 0.0%
    group 23 (AC, 0%; 1 of 1): year 1 202, 5.0%; all 202; outage 0.0%; year 2 67, 2.0%; all 67; outage 0.0%
    group 37 (AC, 0%; 1 of 1): year 1 34, 5.1%; all 34; outage 0.0%; year 2 90, 10.9%; all 90; outage 0.0%
    group 42 (AC, 0%; 1 of 1): year 1 165, 5.0%; all 165; outage 0.0%; year 2 569, 19.9%; all 569; outage 0.0%
    groups with outage hours (zero-PTDF firing element at or above 1,500 EUR/MW), share of event hours:
-   group 1: year 1 185 of 573, year 2 100 of 272; both years 33.7%
-   group 3: year 1 187 of 394, year 2 1141 of 1744; both years 62.1%
-   group 4: year 1 258 of 472, year 2 238 of 355; both years 60.0%
-   group 17: year 1 47 of 47, year 2 0 of 0; both years 100.0%
-   group 18: year 1 12 of 12, year 2 33 of 33; both years 100.0%
-   group 21: year 1 2 of 119, year 2 0 of 145; both years 0.8%
-   group 22: year 1 15 of 15, year 2 0 of 0; both years 100.0%
+   group 1: year 1 334 of 869, year 2 146 of 491; both years 35.3%
+   group 3: year 1 476 of 812, year 2 2709 of 3225; both years 78.9%
+   group 4: year 1 428 of 853, year 2 420 of 588; both years 58.8%
+   group 17: year 1 70 of 113, year 2 0 of 11; both years 56.5%
+   group 18: year 1 46 of 56, year 2 67 of 68; both years 91.1%
+   group 21: year 1 2 of 121, year 2 0 of 150; both years 0.7%
+   group 22: year 1 93 of 103, year 2 79 of 79; both years 94.5%
 ```
