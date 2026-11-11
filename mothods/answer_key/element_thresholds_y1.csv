@@ -1,284 +1,284 @@
-element_id,group,type,binding_hours_y1,threshold,qualifies,reason_excluded
-ENERGINET|1 - Terminal: C_ASR-TJE_1,other,AC,22,159.43547630939997,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: C_GØR-SÅN_1,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: C_KAS-REV_1_1,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: C_KAS-REV_2_1,2,AC,149,42.7119850175,True,
-ENERGINET|1 - Terminal: C_LAG-MAL_1,other,AC,3,105.44270436906001,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: C_MAL-TRI,other,AC,1,44.9789511717,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_ADL-ÅBØ,other,AC,6,6.371202568225,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_AND-BDR,5,AC,236,148.03733385765,True,
-ENERGINET|1 - Terminal: E_ASV-MSOS,9,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_ASV-TOR,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_BIL-LOL,10,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_BRY-ISH_1,other,AC,6,891.0196879518251,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_EDR-KAE,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_EDR-LYK_1,other,AC,2,53.91842363414,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_FGV-FVO,6,AC,9,69.76307045412,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_FLA-ISH_1,other,AC,2,0.07480235960500001,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_FLA-ISH_2,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_FOU-MOSV,11,AC,29,109.00050515013999,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_GRP-KIN,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_GRP-RYT_1,other,AC,10,2.878166722154999,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_HASV-MAL,other,AC,2,135.02701072028498,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_HESV-SFE,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_HESV-STR,2,AC,110,1745.408836471925,True,
-ENERGINET|1 - Terminal: E_JER-SPA,other,AC,3,17.38512430486,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_KAE-LYK_1,3,AC,121,794.1508299089,True,
-ENERGINET|1 - Terminal: E_KAE-LYK_2,other,AC,51,744.0532090348499,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_KAE-LYK_3,4,AC,140,990.7752782247295,True,
-ENERGINET|1 - Terminal: E_KAE-SFE,12,AC,5,933.06480005374,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_KAE-STSV_1,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_KAM-KSV,13,AC,71,152.94921973204998,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_KAM-SPA,14,AC,51,644.62046640955,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_KSV-STSØ,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_KSV-TOR,other,AC,1,0.0008205581,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_LAG-TUP_1,other,AC,18,35.25867096487,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_MLP-TRI,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_MSOS-SOS,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_NYR-OST,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_NYR-SOS,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_RYT-TUP,other,AC,6,39.7624186735,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_SHE-SØN_1,other,AC,3,5.14667654223,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_STA-TEG_2,15,AC,16,211.929603029625,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_TAN-TJE,other,AC,1,1.1048878988,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_VEJ-VIN,other,AC,7,236.4140165933099,False,under 100 year 1 binding hours
-ENERGINET|1 - Terminal: E_VHA-ÅBØ,other,AC,5,47.44946096836,False,under 100 year 1 binding hours
-ENERGINET|2 - Terminal: E_GRP-RYT_2,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|2 - Terminal: E_IDU-VID_2,other,AC,57,490.3843258727799,False,under 100 year 1 binding hours
-ENERGINET|2 - Terminal: E_MRP-TEG_1_2,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|2 - Terminal: E_MRP-TEG_2_2,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|32 - Terminal: C_KAS-REV_2_32,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|AREA EAST_SVK TIES EXP MW,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|AREA EAST_SVK TIES IMP MW,16,AC,4813,98.29500819401997,True,
-ENERGINET|AREA EAST_VET TIES EXP MW,6,zero-PTDF,435,70.25726656925997,True,
-ENERGINET|AREA EAST_VET TIES IMP MW,other,zero-PTDF,2,91.373116322605,False,under 100 year 1 binding hours
-ENERGINET|AREA EAST_WEST TIES EXP MW,17,zero-PTDF,929,1641.6628560169,True,
-ENERGINET|AREA WEST_NL TIES EXP MW,4,zero-PTDF,1939,1667.9830769976,True,
-ENERGINET|AREA WEST_NL TIES IMP MW,other,zero-PTDF,1,3.8491461295,False,under 100 year 1 binding hours
-ENERGINET|AREA WEST_SN TIES EXP MW,5,zero-PTDF,11,1756.0412917885,False,under 100 year 1 binding hours
-ENERGINET|AREA WEST_SVK TIES EXP MW,18,zero-PTDF,237,1664.6592904363,True,
-ENERGINET|AREA WEST_TTG  TIES EXP MW,6,zero-PTDF,1890,52.91429357086999,True,
-ENERGINET|KT51 - Terminal: KT51,2,AC,263,419.91853919759996,True,
-ENERGINET|KT51-2 - Terminal: KT51-2,19,AC,87,526.2348433736502,False,under 100 year 1 binding hours
-ENERGINET|KT52 - Terminal: KT52,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|KT52 - Terminal: KT52-2,20,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|KT52-2 - Terminal: KT52,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|T41 - Terminal: T41,2,AC,472,108.55813067112,True,
-ENERGINET|T42 - Terminal: T42,other,AC,11,7.5752821744,False,under 100 year 1 binding hours
-ENERGINET|T42 - Terminal: T42-2,other,AC,0,,False,under 100 year 1 binding hours
-ENERGINET|T42-2 - Terminal: T42,other,AC,5,69.67046605383999,False,under 100 year 1 binding hours
-ENERGINET|Z1 - Terminal: E_KAE-STSV_Z1,4,AC,352,614.7157486241199,True,
-ENERGINET|Z1 - Terminal: E_STSV-VID_Z1,7,AC,57,477.6706962782398,False,under 100 year 1 binding hours
-ENERGINET|ZX - Terminal: C_KIN-LAG_ZX,7,AC,0,,False,under 100 year 1 binding hours
-FINGRID|FI_PTC_FI-SE1,4,AC,502,1.474023962875,False,threshold under 10 EUR/MW
-FINGRID|FI_PTC_FI-SE1_FI-NO4,other,AC,6,0.24170948315,False,under 100 year 1 binding hours
-FINGRID|FI_PTC_FI_EL_EXPORT,21,zero-PTDF,2369,178.9404841260799,True,
-FINGRID|FI_PTC_FI_FS_EXPORT,22,zero-PTDF,286,1748.6586081593,True,
-FINGRID|FI_PTC_NO4-FI,other,AC,7,270.75632134488,False,under 100 year 1 binding hours
-FINGRID|FI_PTC_P1_SOUTH,other,AC,0,,False,under 100 year 1 binding hours
-FINGRID|FI_PTC_SE1-FI,23,AC,4025,141.24544276463993,True,
-FINGRID|FI_PTC_SE1-FI_NO4-FI,other,AC,49,59.829665752859974,False,under 100 year 1 binding hours
-FINGRID|PETÄJÄSKOSKI - VUENNONKOSKI - Terminal: VU: PT4-VU4 1 400,other,AC,42,448.37112425868474,False,under 100 year 1 binding hours
-FINGRID|VUOLIJOKI - ALAPITKÄ - Terminal: VJ: VJ4ET-AP4 1 400,3,AC,159,275.12909057240995,True,
-STATNETT|13792_325  5% Kristian 420 Sk4 X + 5% Kristian 300 PT3 + 5% Kristian 300 PT1 + 5% Kristian 300 PT2 + 300 Mauranger-Samnanger,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|13792_325  5% S Kristian 420 Sk4 X (Side 2) + 5% S Kristian 300 PT2 (Side 2) + 5% S Kristian 300 PT3 (Side 2) + 5% S Kristian 300 PT1 (Side 2) + 300 Mauranger-Blåfalli,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|13792_458  15% S Ertsmyra 420 Pol1 X (Side 2) + 15% S Ertsmyra 420 Pol2 X (Side 2) + 300 Mauranger-Blåfalli,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|15351_11  15% 300 Kvinesdal-Feda (NorNed) + 300 Mauranger-Samnanger,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|15351_11  15% Ertsmyra 420 Pol2 X + 15% Ertsmyra 420 Pol1 X + 300 Mauranger-Samnanger,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|15351_11  15% Kvilldal 420 En1 X + 300 Mauranger-Samnanger,24,AC,0,,False,under 100 year 1 binding hours
-STATNETT|15351_11  15% S Kvilldal 420 En1 X (Side 2) + 300 Mauranger-Blåfalli,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|15351_11  50% Kvilldal 420 En1 X + 420 Halden-Loviseholm + 420 Hasle-Borgvik,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|15351_11  55% S Ertsmyra 420 Pol1 X (Side 2) + 55% S Ertsmyra 420 Pol2 X (Side 2) + 420 Loviseholm-Halden + 420 Borgvik-Hasle,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|15351_11  55% S Kvilldal 420 En1 X (Side 2) + 420 Loviseholm-Halden + 420 Borgvik-Hasle,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|300AURA-ORKDAL - Terminal: 300AURA-ORKDAL_T2,6,AC,169,215.61267314363997,True,
-STATNETT|300AURA-VAGAMO - Terminal: 300AURA-VAGAMO_T2,25,AC,12,106.26592751739997,False,under 100 year 1 binding hours
-STATNETT|300BAMBLE-PORSGRUNN - Terminal: 300BAMBLE-PORSGRUNN_T1,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|300BLAFALLI-MAURANGER - Terminal: 300BLAFALLI-MAURANGER_T2,1,AC,2653,226.29466012000006,True,
-STATNETT|300BRENNTANGEN_SOR-TEGNEBY - Terminal: 300BRENNTANGEN_SOR-TEGNEBY_T1,other,AC,2,6.379533710545,False,under 100 year 1 binding hours
-STATNETT|300EIDUM-VERDAL - Terminal: 300EIDUM-VERDAL_T2,other,AC,20,54.07206504404,False,under 100 year 1 binding hours
-STATNETT|300EVANGER-MODALEN - Terminal: 300EVANGER-MODALEN_T2,other,AC,46,417.03644642405,False,under 100 year 1 binding hours
-STATNETT|300FLESAKER-FILTVEDT - Terminal: 300FLESAKER-FILTVEDT_T1,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|300FLESAKER-HOF - Terminal: 300FLESAKER-HOF_T1,1,AC,209,249.12735785703995,True,
-STATNETT|300FLESAKER-SYLLING - Terminal: 300FLESAKER-SYLLING_T1,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|300FLESAKER-SYLLING - Terminal: 300FLESAKER-SYLLING_T2,8,AC,25,128.86157393099995,False,under 100 year 1 binding hours
-STATNETT|300HAMANG-BARUM - Terminal: 300HAMANG-BARUM_T1,other,AC,15,227.07341798392,False,under 100 year 1 binding hours
-STATNETT|300HEMSIL_2-SOGN - Terminal: 300HEMSIL_2-SOGN_T1,1,AC,108,627.1537960864299,True,
-STATNETT|300HOF-TVEITEN - Terminal: 300HOF-TVEITEN_T1,other,AC,57,318.65732760278,False,under 100 year 1 binding hours
-STATNETT|300HOVE-SOGNDAL - Terminal: 300HOVE-SOGNDAL_T2,26,AC,237,454.3246284169599,True,
-STATNETT|300HUSNES-BORTVEIT - Terminal: 300HUSNES-BORTVEIT_T1,27,AC,110,184.91884621796493,True,
-STATNETT|300KLABU-ORKDAL - Terminal: 300KLABU-ORKDAL_T1,5,AC,10,54.03607896949,False,under 100 year 1 binding hours
-STATNETT|300KLABU-ORKDAL - Terminal: 300KLABU-ORKDAL_T2,other,AC,42,47.70460298777498,False,under 100 year 1 binding hours
-STATNETT|300KVANNDAL-T_KJELA - Terminal: 300KVANNDAL-T_KJELA_T2,other,AC,3,344.90434895289,False,under 100 year 1 binding hours
-STATNETT|300KVINEN-FJOTLAND - Terminal: 300KVINEN-FJOTLAND_T1,other,AC,31,905.3456410504,False,under 100 year 1 binding hours
-STATNETT|300MARKA-NEDRE_ROSSAGA - Terminal: 300MARKA-NEDRE_ROSSAGA_T2,1,AC,340,155.85456348580504,True,
-STATNETT|300MAURANGER-SAMNANGER - Terminal: 300MAURANGER-SAMNANGER_T1,28,AC,10,55.69099188217999,False,under 100 year 1 binding hours
-STATNETT|300MAURANGER-SAMNANGER - Terminal: 300MAURANGER-SAMNANGER_T2,1,AC,359,69.69701248286998,True,
-STATNETT|300NAMSSKOGAN-TUNNSJODAL - Terminal: 300NAMSSKOGAN-TUNNSJODAL_T1,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|300OVRE_VINSTRA-FABERG - Terminal: 300OVRE_VINSTRA-FABERG_T1,4,AC,1647,72.22477100031995,True,
-STATNETT|300OVRE_VINSTRA-VAGAMO - Terminal: 300OVRE_VINSTRA-VAGAMO_T2,29,AC,210,97.7037547702349,True,
-STATNETT|300ROD-PORSGRUNN - Terminal: 300ROD-PORSGRUNN_T1,2,AC,452,255.30886926965997,True,
-STATNETT|300ROD-TVEITEN - Terminal: 300ROD-TVEITEN_T2,other,AC,6,118.089845209675,False,under 100 year 1 binding hours
-STATNETT|300ROYKAS-TEGNEBY - Terminal: 300ROYKAS-TEGNEBY_T2,other,AC,3,160.34162655838,False,under 100 year 1 binding hours
-STATNETT|300SAUDA-BLAFALLI - Terminal: 300SAUDA-BLAFALLI_T2,30,AC,30,261.7730366830948,False,under 100 year 1 binding hours
-STATNETT|300TEGNEBY-HASLE - Terminal: 300TEGNEBY-HASLE_T1,other,AC,24,159.8282080385699,False,under 100 year 1 binding hours
-STATNETT|300TEGNEBY-HASLE - Terminal: 300TEGNEBY-HASLE_T2,other,AC,16,28.93920039865,False,under 100 year 1 binding hours
-STATNETT|300TOKKE-FLESAKER - Terminal: 300TOKKE-FLESAKER_T1,other,AC,2,118.347311639615,False,under 100 year 1 binding hours
-STATNETT|300TOKKE-FLESAKER - Terminal: 300TOKKE-FLESAKER_T2,31,AC,90,342.36444241080994,False,under 100 year 1 binding hours
-STATNETT|300USTA-HEMSIL_2 - Terminal: 300USTA-HEMSIL_2_T1,other,AC,5,104.778324037,False,under 100 year 1 binding hours
-STATNETT|300VERDAL-TUNNSJODAL - Terminal: 300VERDAL-TUNNSJODAL_T2,3,AC,2272,104.85682299593964,True,
-STATNETT|420ADAL-FROGNER - Terminal: 420ADAL-FROGNER_T1,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|420ARENDAL-BAMBLE - Terminal: 420ARENDAL-BAMBLE_T1,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|420HASLE-HALDEN - Terminal: 420HASLE-HALDEN_T1,other,AC,4,49.661296301044985,False,under 100 year 1 binding hours
-STATNETT|420HOLEN-ROD - Terminal: 420HOLEN-ROD_T1,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|420KLABU-SURNA - Terminal: 420KLABU-SURNA_T1,8,AC,0,,False,under 100 year 1 binding hours
-STATNETT|420KVILLDAL-HOLEN - Terminal: 420KVILLDAL-HOLEN_T2,other,AC,4,113.32881635483,False,under 100 year 1 binding hours
-STATNETT|420KVILLDAL-RJUKAN - Terminal: 420KVILLDAL-RJUKAN_T2,32,AC,0,,False,under 100 year 1 binding hours
-STATNETT|420KVILLDAL-SAURDAL - Terminal: 420KVILLDAL-SAURDAL_T1,other,AC,4,266.49924768483,False,under 100 year 1 binding hours
-STATNETT|420MOSKOG-HOYANGER - Terminal: 420MOSKOG-HOYANGER_T1,4,AC,154,42.79270965228499,True,
-STATNETT|420NEA-KLABU - Terminal: 420NEA-KLABU_T1,33,AC,104,58.652688020664996,True,
-STATNETT|420NEDRE_ROSSAGA-TUNNSJODAL - Terminal: 420NEDRE_ROSSAGA-TUNNSJODAL_T1,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|420ORSTA-ALFOTEN - Terminal: 420ORSTA-ALFOTEN_T2,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|420RJUKAN-SYLLING - Terminal: 420RJUKAN-SYLLING_T1,3,AC,0,,False,under 100 year 1 binding hours
-STATNETT|420SIMA-DAGALI - Terminal: 420SIMA-DAGALI_T1,other,AC,62,46.49030125489,False,under 100 year 1 binding hours
-STATNETT|420SYLLING-SOLBERG - Terminal: 420SYLLING-SOLBERG_T1,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|420USTA-ADAL - Terminal: 420USTA-ADAL_T1,other,AC,8,808.8452072917098,False,under 100 year 1 binding hours
-STATNETT|420USTA-ADAL - Terminal: 420USTA-ADAL_T2,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|420VIKLANDET-ORSKOG - Terminal: 420VIKLANDET-ORSKOG_T2,other,AC,1,16.5693740447,False,under 100 year 1 binding hours
-STATNETT|AL7 S1 - Terminal: Line 56,1,AC,1544,281.81649688713,True,
-STATNETT|AURLAND1T4 S - Terminal: AURLAND1T4 S_T1,1,AC,2284,231.721797905095,True,
-STATNETT|HASLE   T6 P - Terminal: HASLE   T6 P_T1,5,AC,101,68.7509804939,True,
-STATNETT|HASLE   T6 S - Terminal: HASLE   T6 S_T1,other,AC,39,205.18245824855006,False,under 100 year 1 binding hours
-STATNETT|Halden-Xnode - Terminal: Halden-Xnode_420HALD_SENO_1,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|Halden-Xnode - Terminal: Halden-Xnode_T1,other,AC,7,16.27771247381,False,under 100 year 1 binding hours
-STATNETT|Halden-Xnode - Terminal: Halden-Xnode_T2,other,AC,34,68.048313227455,False,under 100 year 1 binding hours
-STATNETT|Hasle-Xnode - Terminal: Hasle-Xnode_T2,4,AC,258,44.475121674209994,True,
-STATNETT|L15990_11  15% S Ertsmyra 420 Pol1 X (Side 2) + 15% S Ertsmyra 420 Pol2 X (Side 2) + 300 Vågåmo-Øvre Vinstra,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|L15990_325  8% Kristian 420 Sk4 X + 8% Kristian 300 PT2 + 8% Kristian 300 PT1 + 8% Kristian 300 PT3 + 300 Vågåmo-Øvre Vinstra,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|M 420 Namsos-Ogndal + M 300 Verdal-Tunnsjødal,other,AC,3,44.55354729807,False,under 100 year 1 binding hours
-STATNETT|N 420 Namsos-Ogndal + N 300 Verdal-Tunnsjødal,34,AC,4,7.27938131172,False,under 100 year 1 binding hours
-STATNETT|N 420 Namsos-Ogndal + N 300 Verdal-Tunnsjødal + N 132 Eidum-Hersjøen,other,AC,7,3.8116899807299998,False,under 100 year 1 binding hours
-STATNETT|N 420 Namsos-Ogndal + N 300 Verdal-Tunnsjødal + N 220 Nedre RøssågaT_Gejmån,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|N 420 Namsos-Tunnsjødal + N 300 Verdal-Tunnsjødal,other,AC,38,31.29433297855,False,under 100 year 1 binding hours
-STATNETT|N 420 Namsos-Tunnsjødal + N 300 Verdal-Tunnsjødal + N 220 Nedre RøssågaT_Gejmån + N 132 Sildvik-Tornehamn,other,AC,1,0.2979928714,False,under 100 year 1 binding hours
-STATNETT|N 420 Ofoten-Ritsem + L 220 Grundfors-Gardikfors \ AL7 S1 + N 132 Sildvik-Tornehamn,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|NO1->NO2,other,AC,5,62.568956842480006,False,under 100 year 1 binding hours
-STATNETT|NO2->NO_NO2_DK1,other,zero-PTDF,24,353.8496233039248,False,under 100 year 1 binding hours
-STATNETT|NO4->SE1,other,AC,7,15.0290648269,False,under 100 year 1 binding hours
-STATNETT|NO5->NO1,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|NO5->NO2,other,AC,7,63.6992766282,False,under 100 year 1 binding hours
-STATNETT|Nea-Xnode - Terminal: Nea-Xnode_420NEA_SENO_1,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|Nea-Xnode - Terminal: Nea-Xnode_T1,other,AC,53,127.16335283032,False,under 100 year 1 binding hours
-STATNETT|Nea-Xnode - Terminal: Nea-Xnode_T2,35,AC,0,,False,under 100 year 1 binding hours
-STATNETT|Nedre Rossaga-Xnode - Terminal: Nedre Rossaga-Xnode_T2,5,AC,263,341.12443745584,True,
-STATNETT|Ofoten-Xnode - Terminal: Ofoten-Xnode_420OFOT_SENO_1,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|Ofoten-Xnode - Terminal: Ofoten-Xnode_T1,other,AC,80,51.36409869293999,False,under 100 year 1 binding hours
-STATNETT|Ofoten-Xnode - Terminal: Ofoten-Xnode_T2,other,AC,2,29.495863920905002,False,under 100 year 1 binding hours
-STATNETT|S 420 Halden-Loviseholm + S 420 Hasle-Borgvik,5,AC,395,51.79337601859999,True,
-STATNETT|S 420 Hasle-Borgvik + S 420 Halden-Loviseholm,5,AC,285,41.35365076698,True,
-STATNETT|S 420 Nore1-Sylling + S 420 Usta-Ådal + S 420 Dagali-Ringerike,other,AC,0,,False,under 100 year 1 binding hours
-STATNETT|S 420 Rjukan-Sylling + S 420 Nore1-Sylling + S 420 Usta-Ådal + S 420 Dagali-Ringerike + S 420 Rød-Hasle + S 300 Tokke-Flesaker + S 300 Hemsil 2-Sogn + S 300 Nes_OEK-Sogn + S 300 Vemorktoppen-Flesaker ,36,AC,6,55.196542103949994,False,under 100 year 1 binding hours
-STATNETT|S 420 Rjukan-Sylling + S 420 Rød-Hasle + S 300 Flesaker-Sylling + S 300 Flesaker-Tegneby,6,AC,308,72.43952337642999,True,
-STATNETT|S 420 Rjukan-Sylling + S 420 Rød-Hasle + S 300 Tokke-Flesaker + S 300 Vemorktoppen-Flesaker + S 300 Flesaker-Hof,7,AC,0,,False,under 100 year 1 binding hours
-STATNETT|S 420 Usta-Ådal + S 420 Dagali-Ringerike + S 420 Nore1-Sylling,other,AC,4,292.67097013845995,False,under 100 year 1 binding hours
-STATNETT|SAMNANGET2 P - Terminal: SAMNANGET2 P_T1,other,AC,12,49.294150603975,False,under 100 year 1 binding hours
-STATNETT|SAUDA   T3 P - Terminal: SAUDA   T3 P_T1,5,AC,201,184.0086995957,True,
-STATNETT|SOGNDAL T1 P - Terminal: SOGNDAL T1 P_T1,other,AC,22,48.4849161497,False,under 100 year 1 binding hours
-STATNETT|UL24 S2-3 - Terminal: Line 1178,37,AC,668,109.52231803651998,True,
-SVK|AL5 S1 - Terminal: Line 42,other,AC,5,205.50991429884,False,under 100 year 1 binding hours
-SVK|AL7 S1 - Terminal: Line 56,1,AC,458,274.3410948114999,True,
-SVK|AL7 S4 SE - Terminal: Line 59,other,AC,21,12.9498229022,False,under 100 year 1 binding hours
-SVK|BL7 S5 - Terminal: Line 115,other,AC,0,,False,under 100 year 1 binding hours
-SVK|CL1 S2-3 - Terminal: Line 139,2,AC,259,213.43496240588996,True,
-SVK|CL1 S4 - Terminal: Line 140,38,AC,0,,False,under 100 year 1 binding hours
-SVK|CL1 S6 - Terminal: Line 3169,other,AC,3,48.06109354121,False,under 100 year 1 binding hours
-SVK|CL20 S0 - Terminal: Line 5387,other,AC,0,,False,under 100 year 1 binding hours
-SVK|CL22 S5 - Terminal: Line 3167,1,AC,46,877.0898854636999,False,under 100 year 1 binding hours
-SVK|CL24 SE - Terminal: Line 145,6,AC,376,54.461932289375,True,
-SVK|CL26 S1 - Terminal: Line 146,other,AC,4,62.69285721727499,False,under 100 year 1 binding hours
-SVK|CL26 S4 - Terminal: Line 3162,3,AC,1357,254.01947189618002,True,
-SVK|CL26 S8 - Terminal: Line 2987,3,AC,263,398.8468983073197,True,
-SVK|CL3 S1 - Terminal: Line 155,3,AC,0,,False,under 100 year 1 binding hours
-SVK|CL3 S2 - Terminal: Line 156,2,AC,117,419.3087430116193,True,
-SVK|CL3 S3 - Terminal: Line 157,other,AC,0,,False,under 100 year 1 binding hours
-SVK|CL3 S5 - Terminal: Line 159,other,AC,34,243.08822547339497,False,under 100 year 1 binding hours
-SVK|CL3 S8 - Terminal: Line 162,1,AC,173,503.07585108118,True,
-SVK|CL32 S1-6 - Terminal: Line 152,other,AC,0,,False,under 100 year 1 binding hours
-SVK|CL33 S1-2 - Terminal: Line 158,39,AC,237,301.19900083323995,True,
-SVK|CL33 S3-4 - Terminal: Line 1672,1,AC,103,999.4661171989193,True,
-SVK|CL34 S5-6 SE - Terminal: Line 1666,other,AC,0,,False,under 100 year 1 binding hours
-SVK|CL4 S1-3 - Terminal: Line 166,other,AC,2,438.342666288965,False,under 100 year 1 binding hours
-SVK|CL5 S1 - Terminal: Line 5369,other,AC,0,,False,under 100 year 1 binding hours
-SVK|CL5 S2 - Terminal: Line 5368,other,AC,0,,False,under 100 year 1 binding hours
-SVK|CL7 S1-2 - Terminal: Line 175,2,AC,984,730.1957727396549,True,
-SVK|CL7 S3-4 - Terminal: Line 176,other,AC,0,,False,under 100 year 1 binding hours
-SVK|CL9 S2 - Terminal: Line 179,other,AC,0,,False,under 100 year 1 binding hours
-SVK|CT36 T2 - Terminal: XfmrT 90,other,AC,0,,False,under 100 year 1 binding hours
-SVK|Djurmo EK2 - Terminal: SRD 3,other,AC,8,926.2017705872,False,under 100 year 1 binding hours
-SVK|FL1 S1-3 - Terminal: Line 234,other,AC,44,5.601262705795,False,under 100 year 1 binding hours
-SVK|FL1 S5 - Terminal: Line 5020,other,AC,0,,False,under 100 year 1 binding hours
-SVK|FL14 S3-4 - Terminal: Line 229,other,AC,73,62.42912552967991,False,under 100 year 1 binding hours
-SVK|FL23 SE - Terminal: Line 237,other,AC,0,,False,under 100 year 1 binding hours
-SVK|FL5 S1-2 - Terminal: Line 246,other,AC,0,,False,under 100 year 1 binding hours
-SVK|FL5 S3-4 - Terminal: Line 247,other,AC,1,26.7090459914,False,under 100 year 1 binding hours
-SVK|FL5 S5-6 - Terminal: Line 248,other,AC,7,9.269709102359998,False,under 100 year 1 binding hours
-SVK|FL5 S7-8 - Terminal: Line 249,1,AC,86,65.197691012625,False,under 100 year 1 binding hours
-SVK|FL6 S3 - Terminal: Line 255,other,AC,10,104.36766992783,False,under 100 year 1 binding hours
-SVK|FL6 S4 - Terminal: Line 256,other,AC,25,4.2952405924,False,under 100 year 1 binding hours
-SVK|FL6 S5-6 - Terminal: Line 257,other,AC,0,,False,under 100 year 1 binding hours
-SVK|FL7 S3-4 - Terminal: Line 258,other,AC,4,3.78502373806,False,under 100 year 1 binding hours
-SVK|FL8 S2-4 - Terminal: Line 263,other,AC,0,,False,under 100 year 1 binding hours
-SVK|FL9 - Terminal: Line 2479,other,AC,41,303.2458284411,False,under 100 year 1 binding hours
-SVK|FL9 S2 - Terminal: Line 265,other,AC,0,,False,under 100 year 1 binding hours
-SVK|FL9 S3 - Terminal: Line 2447,other,AC,1,0.5232775466,False,under 100 year 1 binding hours
-SVK|FL9 S5-6 - Terminal: Line 267,2,AC,321,15.1373332151,True,
-SVK|FT12      T1 - Terminal: XfmrT 120,40,AC,26,64.22321509375,False,under 100 year 1 binding hours
-SVK|FT12 T1 - Terminal: XfmrT 120,other,AC,0,,False,under 100 year 1 binding hours
-SVK|FT12 T2 - Terminal: XfmrT 3736,other,AC,0,,False,under 100 year 1 binding hours
-SVK|FT63      T2 - Terminal: XfmrT 146,other,AC,0,,False,under 100 year 1 binding hours
-SVK|FT64      T2 - Terminal: XfmrT 147,other,AC,3,120.18627712877999,False,under 100 year 1 binding hours
-SVK|FT92 T1 - Terminal: XfmrT 151,other,AC,0,,False,under 100 year 1 binding hours
-SVK|IVÖ-NLA - Terminal: Line 346,other,AC,48,925.534198068715,False,under 100 year 1 binding hours
-SVK|KL11 - Terminal: Line 363,other,AC,0,,False,under 100 year 1 binding hours
-SVK|NBO-EBA - Terminal: Line 838,other,AC,1,91.1019630099,False,under 100 year 1 binding hours
-SVK|NK3       T4 - Terminal: XfmrF 354,other,AC,0,,False,under 100 year 1 binding hours
-SVK|RL22 S1 - Terminal: Line 5198,other,AC,9,281.79853018764,False,under 100 year 1 binding hours
-SVK|RL22 S2 - Terminal: Line 1064,41,AC,88,294.774602941325,False,under 100 year 1 binding hours
-SVK|RL6 S1 - Terminal: Line 1087,other,AC,0,,False,under 100 year 1 binding hours
-SVK|RL6 S2 - Terminal: Line 1088,other,AC,0,,False,under 100 year 1 binding hours
-SVK|RL6 S4 - Terminal: Line 1090,5,AC,301,519.7572113768,True,
-SVK|RL6 S7 - Terminal: Line 1092,other,AC,0,,False,under 100 year 1 binding hours
-SVK|RL7 S4 - Terminal: Line 5209,other,AC,0,,False,under 100 year 1 binding hours
-SVK|RL8 S4 - Terminal: Line 1101,other,AC,23,1957.24175215063,False,under 100 year 1 binding hours
-SVK|SVP T7 - Terminal: XfmrT 145,other,AC,0,,False,under 100 year 1 binding hours
-SVK|Svk_BalticCable(DE>SE4),other,zero-PTDF,26,5.8675653987,False,under 100 year 1 binding hours
-SVK|Svk_BalticCable(SE4>DE),4,zero-PTDF,2289,220.51142113693996,True,
-SVK|Svk_Fenno-Skan(SE3>FI),1,zero-PTDF,1054,1769.32270483926,True,
-SVK|Svk_Finland_Norr(SE1>FI),2,AC,468,116.83757323069992,True,
-SVK|Svk_Hasle(SE3>NO1),3,AC,29,61.86802824076,False,under 100 year 1 binding hours
-SVK|Svk_Konti-Skan(SE3>DK1),1,zero-PTDF,2637,1654.3729965169396,True,
-SVK|Svk_Nea(SE2>NO3),8,AC,18,45.413735638454966,False,under 100 year 1 binding hours
-SVK|Svk_NordBalt(LT>SE4),other,zero-PTDF,0,,False,under 100 year 1 binding hours
-SVK|Svk_NordBalt(SE4>LT),4,zero-PTDF,1060,1683.32277942805,True,
-SVK|Svk_Ofoten(SE1>NO4),2,AC,272,133.28687191637997,True,
-SVK|Svk_Rössåga(SE2>NO4),other,AC,1,0.0790143405,False,under 100 year 1 binding hours
-SVK|Svk_SVL norr(SE3>SE4),3,zero-PTDF,979,1742.05324672019,True,
-SVK|Svk_SVL norr(SE4>SE3),other,zero-PTDF,0,,False,under 100 year 1 binding hours
-SVK|Svk_Snitt_1(SE1>SE2),2,AC,493,49.8168477401999,True,
-SVK|Svk_Snitt_1(SE2>SE1),other,AC,2,3.6314941397649996,False,under 100 year 1 binding hours
-SVK|Svk_Snitt_2(SE2>SE3),4,AC,1629,132.24165067861998,True,
-SVK|Svk_Snitt_3(ÖST>VÄST),42,AC,3285,111.66015633569994,True,
-SVK|Svk_Snitt_4(SE3>SE4),3,AC,135,103.68164630054999,True,
-SVK|Svk_Snitt_4AC(SE4>SE3),other,AC,0,,False,under 100 year 1 binding hours
-SVK|Svk_SwePol(SE4>PL),3,zero-PTDF,2756,1669.1322191332752,True,
-SVK|UL17 S3 - Terminal: Line 1651,other,AC,22,98.93632148292498,False,under 100 year 1 binding hours
-SVK|UL17 S4 - Terminal: Line 1173,other,AC,0,,False,under 100 year 1 binding hours
-SVK|UL17 S5 - Terminal: Line 624,other,AC,14,150.93251899224,False,under 100 year 1 binding hours
-SVK|UL24 S2-3 - Terminal: Line 1178,1,AC,221,62.4970367085,True,
-SVK|UL27 - Terminal: Line 1182,other,AC,0,,False,under 100 year 1 binding hours
-SVK|UL29 - Terminal: Line 1184,other,AC,36,93.4726296584,False,under 100 year 1 binding hours
-SVK|UL4 S3-4 - Terminal: Line 2454,43,AC,125,75.12373174416,True,
-SVK|UL4 S6 - Terminal: Line 2456,44,AC,119,5.7801347952199995,False,threshold under 10 EUR/MW
-SVK|UL6 S1 - Terminal: Line 1190,other,AC,1,5.1165558514,False,under 100 year 1 binding hours
-SVK|UL6 S1 - Terminal: Line 5361,7,AC,0,,False,under 100 year 1 binding hours
-SVK|ZL3 S1 - Terminal: Line 1376,45,AC,105,829.2751020686795,True,
-SVK|ZL8 S1 - Terminal: Line 1393,other,AC,1,75.1725946158,False,under 100 year 1 binding hours
+element_id,group,type,binding_hours_y1,outage_hours_removed_y1,threshold,qualifies,reason_excluded
+ENERGINET|1 - Terminal: C_ASR-TJE_1,other,AC,22,0,159.43547630939997,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: C_GØR-SÅN_1,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: C_KAS-REV_1_1,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: C_KAS-REV_2_1,2,AC,149,0,42.7119850175,True,
+ENERGINET|1 - Terminal: C_LAG-MAL_1,other,AC,3,0,105.44270436906001,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: C_MAL-TRI,other,AC,1,0,44.9789511717,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_ADL-ÅBØ,other,AC,6,0,6.371202568225,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_AND-BDR,5,AC,236,0,148.03733385765,True,
+ENERGINET|1 - Terminal: E_ASV-MSOS,9,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_ASV-TOR,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_BIL-LOL,10,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_BRY-ISH_1,other,AC,6,0,891.0196879518251,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_EDR-KAE,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_EDR-LYK_1,other,AC,2,0,53.91842363414,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_FGV-FVO,6,AC,9,0,69.76307045412,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_FLA-ISH_1,other,AC,2,0,0.07480235960500001,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_FLA-ISH_2,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_FOU-MOSV,11,AC,29,0,109.00050515013999,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_GRP-KIN,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_GRP-RYT_1,other,AC,10,0,2.878166722154999,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_HASV-MAL,other,AC,2,0,135.02701072028498,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_HESV-SFE,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_HESV-STR,2,AC,110,0,1745.408836471925,True,
+ENERGINET|1 - Terminal: E_JER-SPA,other,AC,3,0,17.38512430486,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_KAE-LYK_1,3,AC,121,0,794.1508299089,True,
+ENERGINET|1 - Terminal: E_KAE-LYK_2,other,AC,51,0,744.0532090348499,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_KAE-LYK_3,4,AC,140,0,990.7752782247295,True,
+ENERGINET|1 - Terminal: E_KAE-SFE,12,AC,5,0,933.06480005374,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_KAE-STSV_1,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_KAM-KSV,13,AC,71,0,152.94921973204998,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_KAM-SPA,14,AC,51,0,644.62046640955,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_KSV-STSØ,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_KSV-TOR,other,AC,1,0,0.0008205581,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_LAG-TUP_1,other,AC,18,0,35.25867096487,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_MLP-TRI,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_MSOS-SOS,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_NYR-OST,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_NYR-SOS,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_RYT-TUP,other,AC,6,0,39.7624186735,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_SHE-SØN_1,other,AC,3,0,5.14667654223,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_STA-TEG_2,15,AC,16,0,211.929603029625,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_TAN-TJE,other,AC,1,0,1.1048878988,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_VEJ-VIN,other,AC,7,0,236.4140165933099,False,under 100 year 1 binding hours
+ENERGINET|1 - Terminal: E_VHA-ÅBØ,other,AC,5,0,47.44946096836,False,under 100 year 1 binding hours
+ENERGINET|2 - Terminal: E_GRP-RYT_2,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|2 - Terminal: E_IDU-VID_2,other,AC,57,0,490.3843258727799,False,under 100 year 1 binding hours
+ENERGINET|2 - Terminal: E_MRP-TEG_1_2,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|2 - Terminal: E_MRP-TEG_2_2,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|32 - Terminal: C_KAS-REV_2_32,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|AREA EAST_SVK TIES EXP MW,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|AREA EAST_SVK TIES IMP MW,16,AC,4813,0,98.29500819401997,True,
+ENERGINET|AREA EAST_VET TIES EXP MW,6,zero-PTDF,435,0,70.25726656925997,True,
+ENERGINET|AREA EAST_VET TIES IMP MW,other,zero-PTDF,2,0,91.373116322605,False,under 100 year 1 binding hours
+ENERGINET|AREA EAST_WEST TIES EXP MW,17,zero-PTDF,859,70,65.03861576194997,True,
+ENERGINET|AREA WEST_NL TIES EXP MW,4,zero-PTDF,1718,221,81.603282849715,True,
+ENERGINET|AREA WEST_NL TIES IMP MW,other,zero-PTDF,1,0,3.8491461295,False,under 100 year 1 binding hours
+ENERGINET|AREA WEST_SN TIES EXP MW,5,zero-PTDF,0,11,,False,under 100 year 1 binding hours
+ENERGINET|AREA WEST_SVK TIES EXP MW,18,zero-PTDF,191,46,22.84956256545,True,
+ENERGINET|AREA WEST_TTG  TIES EXP MW,6,zero-PTDF,1890,0,52.91429357086999,True,
+ENERGINET|KT51 - Terminal: KT51,2,AC,263,0,419.91853919759996,True,
+ENERGINET|KT51-2 - Terminal: KT51-2,19,AC,87,0,526.2348433736502,False,under 100 year 1 binding hours
+ENERGINET|KT52 - Terminal: KT52,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|KT52 - Terminal: KT52-2,20,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|KT52-2 - Terminal: KT52,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|T41 - Terminal: T41,2,AC,472,0,108.55813067112,True,
+ENERGINET|T42 - Terminal: T42,other,AC,11,0,7.5752821744,False,under 100 year 1 binding hours
+ENERGINET|T42 - Terminal: T42-2,other,AC,0,0,,False,under 100 year 1 binding hours
+ENERGINET|T42-2 - Terminal: T42,other,AC,5,0,69.67046605383999,False,under 100 year 1 binding hours
+ENERGINET|Z1 - Terminal: E_KAE-STSV_Z1,4,AC,352,0,614.7157486241199,True,
+ENERGINET|Z1 - Terminal: E_STSV-VID_Z1,7,AC,57,0,477.6706962782398,False,under 100 year 1 binding hours
+ENERGINET|ZX - Terminal: C_KIN-LAG_ZX,7,AC,0,0,,False,under 100 year 1 binding hours
+FINGRID|FI_PTC_FI-SE1,4,AC,502,0,1.474023962875,False,threshold under 10 EUR/MW
+FINGRID|FI_PTC_FI-SE1_FI-NO4,other,AC,6,0,0.24170948315,False,under 100 year 1 binding hours
+FINGRID|FI_PTC_FI_EL_EXPORT,21,zero-PTDF,2367,2,177.2375994177799,True,
+FINGRID|FI_PTC_FI_FS_EXPORT,22,zero-PTDF,193,93,214.18391499497946,True,
+FINGRID|FI_PTC_NO4-FI,other,AC,7,0,270.75632134488,False,under 100 year 1 binding hours
+FINGRID|FI_PTC_P1_SOUTH,other,AC,0,0,,False,under 100 year 1 binding hours
+FINGRID|FI_PTC_SE1-FI,23,AC,4025,0,141.24544276463993,True,
+FINGRID|FI_PTC_SE1-FI_NO4-FI,other,AC,49,0,59.829665752859974,False,under 100 year 1 binding hours
+FINGRID|PETÄJÄSKOSKI - VUENNONKOSKI - Terminal: VU: PT4-VU4 1 400,other,AC,42,0,448.37112425868474,False,under 100 year 1 binding hours
+FINGRID|VUOLIJOKI - ALAPITKÄ - Terminal: VJ: VJ4ET-AP4 1 400,3,AC,159,0,275.12909057240995,True,
+STATNETT|13792_325  5% Kristian 420 Sk4 X + 5% Kristian 300 PT3 + 5% Kristian 300 PT1 + 5% Kristian 300 PT2 + 300 Mauranger-Samnanger,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|13792_325  5% S Kristian 420 Sk4 X (Side 2) + 5% S Kristian 300 PT2 (Side 2) + 5% S Kristian 300 PT3 (Side 2) + 5% S Kristian 300 PT1 (Side 2) + 300 Mauranger-Blåfalli,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|13792_458  15% S Ertsmyra 420 Pol1 X (Side 2) + 15% S Ertsmyra 420 Pol2 X (Side 2) + 300 Mauranger-Blåfalli,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|15351_11  15% 300 Kvinesdal-Feda (NorNed) + 300 Mauranger-Samnanger,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|15351_11  15% Ertsmyra 420 Pol2 X + 15% Ertsmyra 420 Pol1 X + 300 Mauranger-Samnanger,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|15351_11  15% Kvilldal 420 En1 X + 300 Mauranger-Samnanger,24,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|15351_11  15% S Kvilldal 420 En1 X (Side 2) + 300 Mauranger-Blåfalli,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|15351_11  50% Kvilldal 420 En1 X + 420 Halden-Loviseholm + 420 Hasle-Borgvik,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|15351_11  55% S Ertsmyra 420 Pol1 X (Side 2) + 55% S Ertsmyra 420 Pol2 X (Side 2) + 420 Loviseholm-Halden + 420 Borgvik-Hasle,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|15351_11  55% S Kvilldal 420 En1 X (Side 2) + 420 Loviseholm-Halden + 420 Borgvik-Hasle,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|300AURA-ORKDAL - Terminal: 300AURA-ORKDAL_T2,6,AC,169,0,215.61267314363997,True,
+STATNETT|300AURA-VAGAMO - Terminal: 300AURA-VAGAMO_T2,25,AC,12,0,106.26592751739997,False,under 100 year 1 binding hours
+STATNETT|300BAMBLE-PORSGRUNN - Terminal: 300BAMBLE-PORSGRUNN_T1,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|300BLAFALLI-MAURANGER - Terminal: 300BLAFALLI-MAURANGER_T2,1,AC,2653,0,226.29466012000006,True,
+STATNETT|300BRENNTANGEN_SOR-TEGNEBY - Terminal: 300BRENNTANGEN_SOR-TEGNEBY_T1,other,AC,2,0,6.379533710545,False,under 100 year 1 binding hours
+STATNETT|300EIDUM-VERDAL - Terminal: 300EIDUM-VERDAL_T2,other,AC,20,0,54.07206504404,False,under 100 year 1 binding hours
+STATNETT|300EVANGER-MODALEN - Terminal: 300EVANGER-MODALEN_T2,other,AC,46,0,417.03644642405,False,under 100 year 1 binding hours
+STATNETT|300FLESAKER-FILTVEDT - Terminal: 300FLESAKER-FILTVEDT_T1,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|300FLESAKER-HOF - Terminal: 300FLESAKER-HOF_T1,1,AC,209,0,249.12735785703995,True,
+STATNETT|300FLESAKER-SYLLING - Terminal: 300FLESAKER-SYLLING_T1,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|300FLESAKER-SYLLING - Terminal: 300FLESAKER-SYLLING_T2,8,AC,25,0,128.86157393099995,False,under 100 year 1 binding hours
+STATNETT|300HAMANG-BARUM - Terminal: 300HAMANG-BARUM_T1,other,AC,15,0,227.07341798392,False,under 100 year 1 binding hours
+STATNETT|300HEMSIL_2-SOGN - Terminal: 300HEMSIL_2-SOGN_T1,1,AC,108,0,627.1537960864299,True,
+STATNETT|300HOF-TVEITEN - Terminal: 300HOF-TVEITEN_T1,other,AC,57,0,318.65732760278,False,under 100 year 1 binding hours
+STATNETT|300HOVE-SOGNDAL - Terminal: 300HOVE-SOGNDAL_T2,26,AC,237,0,454.3246284169599,True,
+STATNETT|300HUSNES-BORTVEIT - Terminal: 300HUSNES-BORTVEIT_T1,27,AC,110,0,184.91884621796493,True,
+STATNETT|300KLABU-ORKDAL - Terminal: 300KLABU-ORKDAL_T1,5,AC,10,0,54.03607896949,False,under 100 year 1 binding hours
+STATNETT|300KLABU-ORKDAL - Terminal: 300KLABU-ORKDAL_T2,other,AC,42,0,47.70460298777498,False,under 100 year 1 binding hours
+STATNETT|300KVANNDAL-T_KJELA - Terminal: 300KVANNDAL-T_KJELA_T2,other,AC,3,0,344.90434895289,False,under 100 year 1 binding hours
+STATNETT|300KVINEN-FJOTLAND - Terminal: 300KVINEN-FJOTLAND_T1,other,AC,31,0,905.3456410504,False,under 100 year 1 binding hours
+STATNETT|300MARKA-NEDRE_ROSSAGA - Terminal: 300MARKA-NEDRE_ROSSAGA_T2,1,AC,340,0,155.85456348580504,True,
+STATNETT|300MAURANGER-SAMNANGER - Terminal: 300MAURANGER-SAMNANGER_T1,28,AC,10,0,55.69099188217999,False,under 100 year 1 binding hours
+STATNETT|300MAURANGER-SAMNANGER - Terminal: 300MAURANGER-SAMNANGER_T2,1,AC,359,0,69.69701248286998,True,
+STATNETT|300NAMSSKOGAN-TUNNSJODAL - Terminal: 300NAMSSKOGAN-TUNNSJODAL_T1,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|300OVRE_VINSTRA-FABERG - Terminal: 300OVRE_VINSTRA-FABERG_T1,4,AC,1647,0,72.22477100031995,True,
+STATNETT|300OVRE_VINSTRA-VAGAMO - Terminal: 300OVRE_VINSTRA-VAGAMO_T2,29,AC,210,0,97.7037547702349,True,
+STATNETT|300ROD-PORSGRUNN - Terminal: 300ROD-PORSGRUNN_T1,2,AC,452,0,255.30886926965997,True,
+STATNETT|300ROD-TVEITEN - Terminal: 300ROD-TVEITEN_T2,other,AC,6,0,118.089845209675,False,under 100 year 1 binding hours
+STATNETT|300ROYKAS-TEGNEBY - Terminal: 300ROYKAS-TEGNEBY_T2,other,AC,3,0,160.34162655838,False,under 100 year 1 binding hours
+STATNETT|300SAUDA-BLAFALLI - Terminal: 300SAUDA-BLAFALLI_T2,30,AC,30,0,261.7730366830948,False,under 100 year 1 binding hours
+STATNETT|300TEGNEBY-HASLE - Terminal: 300TEGNEBY-HASLE_T1,other,AC,24,0,159.8282080385699,False,under 100 year 1 binding hours
+STATNETT|300TEGNEBY-HASLE - Terminal: 300TEGNEBY-HASLE_T2,other,AC,16,0,28.93920039865,False,under 100 year 1 binding hours
+STATNETT|300TOKKE-FLESAKER - Terminal: 300TOKKE-FLESAKER_T1,other,AC,2,0,118.347311639615,False,under 100 year 1 binding hours
+STATNETT|300TOKKE-FLESAKER - Terminal: 300TOKKE-FLESAKER_T2,31,AC,90,0,342.36444241080994,False,under 100 year 1 binding hours
+STATNETT|300USTA-HEMSIL_2 - Terminal: 300USTA-HEMSIL_2_T1,other,AC,5,0,104.778324037,False,under 100 year 1 binding hours
+STATNETT|300VERDAL-TUNNSJODAL - Terminal: 300VERDAL-TUNNSJODAL_T2,3,AC,2272,0,104.85682299593964,True,
+STATNETT|420ADAL-FROGNER - Terminal: 420ADAL-FROGNER_T1,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|420ARENDAL-BAMBLE - Terminal: 420ARENDAL-BAMBLE_T1,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|420HASLE-HALDEN - Terminal: 420HASLE-HALDEN_T1,other,AC,4,0,49.661296301044985,False,under 100 year 1 binding hours
+STATNETT|420HOLEN-ROD - Terminal: 420HOLEN-ROD_T1,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|420KLABU-SURNA - Terminal: 420KLABU-SURNA_T1,8,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|420KVILLDAL-HOLEN - Terminal: 420KVILLDAL-HOLEN_T2,other,AC,4,0,113.32881635483,False,under 100 year 1 binding hours
+STATNETT|420KVILLDAL-RJUKAN - Terminal: 420KVILLDAL-RJUKAN_T2,32,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|420KVILLDAL-SAURDAL - Terminal: 420KVILLDAL-SAURDAL_T1,other,AC,4,0,266.49924768483,False,under 100 year 1 binding hours
+STATNETT|420MOSKOG-HOYANGER - Terminal: 420MOSKOG-HOYANGER_T1,4,AC,154,0,42.79270965228499,True,
+STATNETT|420NEA-KLABU - Terminal: 420NEA-KLABU_T1,33,AC,104,0,58.652688020664996,True,
+STATNETT|420NEDRE_ROSSAGA-TUNNSJODAL - Terminal: 420NEDRE_ROSSAGA-TUNNSJODAL_T1,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|420ORSTA-ALFOTEN - Terminal: 420ORSTA-ALFOTEN_T2,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|420RJUKAN-SYLLING - Terminal: 420RJUKAN-SYLLING_T1,3,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|420SIMA-DAGALI - Terminal: 420SIMA-DAGALI_T1,other,AC,62,0,46.49030125489,False,under 100 year 1 binding hours
+STATNETT|420SYLLING-SOLBERG - Terminal: 420SYLLING-SOLBERG_T1,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|420USTA-ADAL - Terminal: 420USTA-ADAL_T1,other,AC,8,0,808.8452072917098,False,under 100 year 1 binding hours
+STATNETT|420USTA-ADAL - Terminal: 420USTA-ADAL_T2,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|420VIKLANDET-ORSKOG - Terminal: 420VIKLANDET-ORSKOG_T2,other,AC,1,0,16.5693740447,False,under 100 year 1 binding hours
+STATNETT|AL7 S1 - Terminal: Line 56,1,AC,1544,0,281.81649688713,True,
+STATNETT|AURLAND1T4 S - Terminal: AURLAND1T4 S_T1,1,AC,2284,0,231.721797905095,True,
+STATNETT|HASLE   T6 P - Terminal: HASLE   T6 P_T1,5,AC,101,0,68.7509804939,True,
+STATNETT|HASLE   T6 S - Terminal: HASLE   T6 S_T1,other,AC,39,0,205.18245824855006,False,under 100 year 1 binding hours
+STATNETT|Halden-Xnode - Terminal: Halden-Xnode_420HALD_SENO_1,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|Halden-Xnode - Terminal: Halden-Xnode_T1,other,AC,7,0,16.27771247381,False,under 100 year 1 binding hours
+STATNETT|Halden-Xnode - Terminal: Halden-Xnode_T2,other,AC,34,0,68.048313227455,False,under 100 year 1 binding hours
+STATNETT|Hasle-Xnode - Terminal: Hasle-Xnode_T2,4,AC,258,0,44.475121674209994,True,
+STATNETT|L15990_11  15% S Ertsmyra 420 Pol1 X (Side 2) + 15% S Ertsmyra 420 Pol2 X (Side 2) + 300 Vågåmo-Øvre Vinstra,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|L15990_325  8% Kristian 420 Sk4 X + 8% Kristian 300 PT2 + 8% Kristian 300 PT1 + 8% Kristian 300 PT3 + 300 Vågåmo-Øvre Vinstra,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|M 420 Namsos-Ogndal + M 300 Verdal-Tunnsjødal,other,AC,3,0,44.55354729807,False,under 100 year 1 binding hours
+STATNETT|N 420 Namsos-Ogndal + N 300 Verdal-Tunnsjødal,34,AC,4,0,7.27938131172,False,under 100 year 1 binding hours
+STATNETT|N 420 Namsos-Ogndal + N 300 Verdal-Tunnsjødal + N 132 Eidum-Hersjøen,other,AC,7,0,3.8116899807299998,False,under 100 year 1 binding hours
+STATNETT|N 420 Namsos-Ogndal + N 300 Verdal-Tunnsjødal + N 220 Nedre RøssågaT_Gejmån,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|N 420 Namsos-Tunnsjødal + N 300 Verdal-Tunnsjødal,other,AC,38,0,31.29433297855,False,under 100 year 1 binding hours
+STATNETT|N 420 Namsos-Tunnsjødal + N 300 Verdal-Tunnsjødal + N 220 Nedre RøssågaT_Gejmån + N 132 Sildvik-Tornehamn,other,AC,1,0,0.2979928714,False,under 100 year 1 binding hours
+STATNETT|N 420 Ofoten-Ritsem + L 220 Grundfors-Gardikfors \ AL7 S1 + N 132 Sildvik-Tornehamn,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|NO1->NO2,other,AC,5,0,62.568956842480006,False,under 100 year 1 binding hours
+STATNETT|NO2->NO_NO2_DK1,other,zero-PTDF,24,0,353.8496233039248,False,under 100 year 1 binding hours
+STATNETT|NO4->SE1,other,AC,7,0,15.0290648269,False,under 100 year 1 binding hours
+STATNETT|NO5->NO1,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|NO5->NO2,other,AC,7,0,63.6992766282,False,under 100 year 1 binding hours
+STATNETT|Nea-Xnode - Terminal: Nea-Xnode_420NEA_SENO_1,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|Nea-Xnode - Terminal: Nea-Xnode_T1,other,AC,53,0,127.16335283032,False,under 100 year 1 binding hours
+STATNETT|Nea-Xnode - Terminal: Nea-Xnode_T2,35,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|Nedre Rossaga-Xnode - Terminal: Nedre Rossaga-Xnode_T2,5,AC,263,0,341.12443745584,True,
+STATNETT|Ofoten-Xnode - Terminal: Ofoten-Xnode_420OFOT_SENO_1,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|Ofoten-Xnode - Terminal: Ofoten-Xnode_T1,other,AC,80,0,51.36409869293999,False,under 100 year 1 binding hours
+STATNETT|Ofoten-Xnode - Terminal: Ofoten-Xnode_T2,other,AC,2,0,29.495863920905002,False,under 100 year 1 binding hours
+STATNETT|S 420 Halden-Loviseholm + S 420 Hasle-Borgvik,5,AC,395,0,51.79337601859999,True,
+STATNETT|S 420 Hasle-Borgvik + S 420 Halden-Loviseholm,5,AC,285,0,41.35365076698,True,
+STATNETT|S 420 Nore1-Sylling + S 420 Usta-Ådal + S 420 Dagali-Ringerike,other,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|S 420 Rjukan-Sylling + S 420 Nore1-Sylling + S 420 Usta-Ådal + S 420 Dagali-Ringerike + S 420 Rød-Hasle + S 300 Tokke-Flesaker + S 300 Hemsil 2-Sogn + S 300 Nes_OEK-Sogn + S 300 Vemorktoppen-Flesaker ,36,AC,6,0,55.196542103949994,False,under 100 year 1 binding hours
+STATNETT|S 420 Rjukan-Sylling + S 420 Rød-Hasle + S 300 Flesaker-Sylling + S 300 Flesaker-Tegneby,6,AC,308,0,72.43952337642999,True,
+STATNETT|S 420 Rjukan-Sylling + S 420 Rød-Hasle + S 300 Tokke-Flesaker + S 300 Vemorktoppen-Flesaker + S 300 Flesaker-Hof,7,AC,0,0,,False,under 100 year 1 binding hours
+STATNETT|S 420 Usta-Ådal + S 420 Dagali-Ringerike + S 420 Nore1-Sylling,other,AC,4,0,292.67097013845995,False,under 100 year 1 binding hours
+STATNETT|SAMNANGET2 P - Terminal: SAMNANGET2 P_T1,other,AC,12,0,49.294150603975,False,under 100 year 1 binding hours
+STATNETT|SAUDA   T3 P - Terminal: SAUDA   T3 P_T1,5,AC,201,0,184.0086995957,True,
+STATNETT|SOGNDAL T1 P - Terminal: SOGNDAL T1 P_T1,other,AC,22,0,48.4849161497,False,under 100 year 1 binding hours
+STATNETT|UL24 S2-3 - Terminal: Line 1178,37,AC,668,0,109.52231803651998,True,
+SVK|AL5 S1 - Terminal: Line 42,other,AC,5,0,205.50991429884,False,under 100 year 1 binding hours
+SVK|AL7 S1 - Terminal: Line 56,1,AC,458,0,274.3410948114999,True,
+SVK|AL7 S4 SE - Terminal: Line 59,other,AC,21,0,12.9498229022,False,under 100 year 1 binding hours
+SVK|BL7 S5 - Terminal: Line 115,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|CL1 S2-3 - Terminal: Line 139,2,AC,259,0,213.43496240588996,True,
+SVK|CL1 S4 - Terminal: Line 140,38,AC,0,0,,False,under 100 year 1 binding hours
+SVK|CL1 S6 - Terminal: Line 3169,other,AC,3,0,48.06109354121,False,under 100 year 1 binding hours
+SVK|CL20 S0 - Terminal: Line 5387,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|CL22 S5 - Terminal: Line 3167,1,AC,46,0,877.0898854636999,False,under 100 year 1 binding hours
+SVK|CL24 SE - Terminal: Line 145,6,AC,376,0,54.461932289375,True,
+SVK|CL26 S1 - Terminal: Line 146,other,AC,4,0,62.69285721727499,False,under 100 year 1 binding hours
+SVK|CL26 S4 - Terminal: Line 3162,3,AC,1357,0,254.01947189618002,True,
+SVK|CL26 S8 - Terminal: Line 2987,3,AC,263,0,398.8468983073197,True,
+SVK|CL3 S1 - Terminal: Line 155,3,AC,0,0,,False,under 100 year 1 binding hours
+SVK|CL3 S2 - Terminal: Line 156,2,AC,117,0,419.3087430116193,True,
+SVK|CL3 S3 - Terminal: Line 157,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|CL3 S5 - Terminal: Line 159,other,AC,34,0,243.08822547339497,False,under 100 year 1 binding hours
+SVK|CL3 S8 - Terminal: Line 162,1,AC,173,0,503.07585108118,True,
+SVK|CL32 S1-6 - Terminal: Line 152,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|CL33 S1-2 - Terminal: Line 158,39,AC,237,0,301.19900083323995,True,
+SVK|CL33 S3-4 - Terminal: Line 1672,1,AC,103,0,999.4661171989193,True,
+SVK|CL34 S5-6 SE - Terminal: Line 1666,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|CL4 S1-3 - Terminal: Line 166,other,AC,2,0,438.342666288965,False,under 100 year 1 binding hours
+SVK|CL5 S1 - Terminal: Line 5369,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|CL5 S2 - Terminal: Line 5368,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|CL7 S1-2 - Terminal: Line 175,2,AC,984,0,730.1957727396549,True,
+SVK|CL7 S3-4 - Terminal: Line 176,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|CL9 S2 - Terminal: Line 179,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|CT36 T2 - Terminal: XfmrT 90,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|Djurmo EK2 - Terminal: SRD 3,other,AC,8,0,926.2017705872,False,under 100 year 1 binding hours
+SVK|FL1 S1-3 - Terminal: Line 234,other,AC,44,0,5.601262705795,False,under 100 year 1 binding hours
+SVK|FL1 S5 - Terminal: Line 5020,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|FL14 S3-4 - Terminal: Line 229,other,AC,73,0,62.42912552967991,False,under 100 year 1 binding hours
+SVK|FL23 SE - Terminal: Line 237,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|FL5 S1-2 - Terminal: Line 246,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|FL5 S3-4 - Terminal: Line 247,other,AC,1,0,26.7090459914,False,under 100 year 1 binding hours
+SVK|FL5 S5-6 - Terminal: Line 248,other,AC,7,0,9.269709102359998,False,under 100 year 1 binding hours
+SVK|FL5 S7-8 - Terminal: Line 249,1,AC,86,0,65.197691012625,False,under 100 year 1 binding hours
+SVK|FL6 S3 - Terminal: Line 255,other,AC,10,0,104.36766992783,False,under 100 year 1 binding hours
+SVK|FL6 S4 - Terminal: Line 256,other,AC,25,0,4.2952405924,False,under 100 year 1 binding hours
+SVK|FL6 S5-6 - Terminal: Line 257,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|FL7 S3-4 - Terminal: Line 258,other,AC,4,0,3.78502373806,False,under 100 year 1 binding hours
+SVK|FL8 S2-4 - Terminal: Line 263,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|FL9 - Terminal: Line 2479,other,AC,41,0,303.2458284411,False,under 100 year 1 binding hours
+SVK|FL9 S2 - Terminal: Line 265,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|FL9 S3 - Terminal: Line 2447,other,AC,1,0,0.5232775466,False,under 100 year 1 binding hours
+SVK|FL9 S5-6 - Terminal: Line 267,2,AC,321,0,15.1373332151,True,
+SVK|FT12      T1 - Terminal: XfmrT 120,40,AC,26,0,64.22321509375,False,under 100 year 1 binding hours
+SVK|FT12 T1 - Terminal: XfmrT 120,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|FT12 T2 - Terminal: XfmrT 3736,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|FT63      T2 - Terminal: XfmrT 146,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|FT64      T2 - Terminal: XfmrT 147,other,AC,3,0,120.18627712877999,False,under 100 year 1 binding hours
+SVK|FT92 T1 - Terminal: XfmrT 151,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|IVÖ-NLA - Terminal: Line 346,other,AC,48,0,925.534198068715,False,under 100 year 1 binding hours
+SVK|KL11 - Terminal: Line 363,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|NBO-EBA - Terminal: Line 838,other,AC,1,0,91.1019630099,False,under 100 year 1 binding hours
+SVK|NK3       T4 - Terminal: XfmrF 354,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|RL22 S1 - Terminal: Line 5198,other,AC,9,0,281.79853018764,False,under 100 year 1 binding hours
+SVK|RL22 S2 - Terminal: Line 1064,41,AC,88,0,294.774602941325,False,under 100 year 1 binding hours
+SVK|RL6 S1 - Terminal: Line 1087,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|RL6 S2 - Terminal: Line 1088,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|RL6 S4 - Terminal: Line 1090,5,AC,301,0,519.7572113768,True,
+SVK|RL6 S7 - Terminal: Line 1092,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|RL7 S4 - Terminal: Line 5209,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|RL8 S4 - Terminal: Line 1101,other,AC,23,0,1957.24175215063,False,under 100 year 1 binding hours
+SVK|SVP T7 - Terminal: XfmrT 145,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|Svk_BalticCable(DE>SE4),other,zero-PTDF,26,0,5.8675653987,False,under 100 year 1 binding hours
+SVK|Svk_BalticCable(SE4>DE),4,zero-PTDF,2181,108,113.041214492,True,
+SVK|Svk_Fenno-Skan(SE3>FI),1,zero-PTDF,891,163,157.83875067510002,True,
+SVK|Svk_Finland_Norr(SE1>FI),2,AC,468,0,116.83757323069992,True,
+SVK|Svk_Hasle(SE3>NO1),3,AC,29,0,61.86802824076,False,under 100 year 1 binding hours
+SVK|Svk_Konti-Skan(SE3>DK1),1,zero-PTDF,2466,171,93.73542971219999,True,
+SVK|Svk_Nea(SE2>NO3),8,AC,18,0,45.413735638454966,False,under 100 year 1 binding hours
+SVK|Svk_NordBalt(LT>SE4),other,zero-PTDF,0,0,,False,under 100 year 1 binding hours
+SVK|Svk_NordBalt(SE4>LT),4,zero-PTDF,961,99,130.5601759023,True,
+SVK|Svk_Ofoten(SE1>NO4),2,AC,272,0,133.28687191637997,True,
+SVK|Svk_Rössåga(SE2>NO4),other,AC,1,0,0.0790143405,False,under 100 year 1 binding hours
+SVK|Svk_SVL norr(SE3>SE4),3,zero-PTDF,712,267,18.11972192214998,True,
+SVK|Svk_SVL norr(SE4>SE3),other,zero-PTDF,0,0,,False,under 100 year 1 binding hours
+SVK|Svk_Snitt_1(SE1>SE2),2,AC,493,0,49.8168477401999,True,
+SVK|Svk_Snitt_1(SE2>SE1),other,AC,2,0,3.6314941397649996,False,under 100 year 1 binding hours
+SVK|Svk_Snitt_2(SE2>SE3),4,AC,1629,0,132.24165067861998,True,
+SVK|Svk_Snitt_3(ÖST>VÄST),42,AC,3285,0,111.66015633569994,True,
+SVK|Svk_Snitt_4(SE3>SE4),3,AC,135,0,103.68164630054999,True,
+SVK|Svk_Snitt_4AC(SE4>SE3),other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|Svk_SwePol(SE4>PL),3,zero-PTDF,2547,209,124.24313945732999,True,
+SVK|UL17 S3 - Terminal: Line 1651,other,AC,22,0,98.93632148292498,False,under 100 year 1 binding hours
+SVK|UL17 S4 - Terminal: Line 1173,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|UL17 S5 - Terminal: Line 624,other,AC,14,0,150.93251899224,False,under 100 year 1 binding hours
+SVK|UL24 S2-3 - Terminal: Line 1178,1,AC,221,0,62.4970367085,True,
+SVK|UL27 - Terminal: Line 1182,other,AC,0,0,,False,under 100 year 1 binding hours
+SVK|UL29 - Terminal: Line 1184,other,AC,36,0,93.4726296584,False,under 100 year 1 binding hours
+SVK|UL4 S3-4 - Terminal: Line 2454,43,AC,125,0,75.12373174416,True,
+SVK|UL4 S6 - Terminal: Line 2456,44,AC,119,0,5.7801347952199995,False,threshold under 10 EUR/MW
+SVK|UL6 S1 - Terminal: Line 1190,other,AC,1,0,5.1165558514,False,under 100 year 1 binding hours
+SVK|UL6 S1 - Terminal: Line 5361,7,AC,0,0,,False,under 100 year 1 binding hours
+SVK|ZL3 S1 - Terminal: Line 1376,45,AC,105,0,829.2751020686795,True,
+SVK|ZL8 S1 - Terminal: Line 1393,other,AC,1,0,75.1725946158,False,under 100 year 1 binding hours
