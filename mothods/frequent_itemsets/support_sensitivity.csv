@@ -1,0 +1,5 @@
+min_support,rule_antecedent_support,frequent_sets,sets_of_two_or_more,pairs,pairs_lift_at_least_2,rule_candidates,rules_kept,rules_beating_null,null_mean_kept,null_max_kept
+0.002,0.004,13839,13691,1426,367,1685,239,149,68.39,138
+0.005,0.01,4359,4252,750,138,1080,105,89,17.335,49
+0.01,0.02,1638,1562,414,52,700,61,52,6.215,22
+0.02,0.04,575,518,215,16,394,17,16,1.675,9
