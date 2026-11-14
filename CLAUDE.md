@@ -8,7 +8,7 @@ Question: What creates Nordic zonal price spreads, and can it be seen coming?
   - Step 4: answer key of expensive congestion events per Louvain group.
   - Step 5: collect information known before the day-ahead auction.
   - Step 6: compare event and non-event hours.
-  - Step 7: logistic regression, fit on winter 1 and tested on winter 2.
+  - Step 7: a random forest as the main model, with logistic regression and a month-only model as baselines. Fit on year 1 (2024-10-30 to 2025-09-30) and tested on year 2 (2025-10-01 to 2026-09-30).
   - Stretch goals: step 8, congestion cost in euros; step 9, change-point detection (PELT, ruptures) on group activity.
 - Course methods: Apriori, Louvain and k-means are in-class. Logistic regression and change-point detection are the two out-of-class methods and must be labelled as such. Price reconstruction is a foundation, not a counted method.
 
@@ -38,13 +38,14 @@ Question: What creates Nordic zonal price spreads, and can it be seen coming?
 
 ## Anticipate phase rules (no leakage)
 - Prediction inputs must be known before the noon D-1 auction. Allowed:
-  - ENTSO-E day-ahead load forecasts and day-ahead wind/solar forecasts for the 12 Nordic zones plus DE_LU and PL
+  - ENTSO-E day-ahead load forecasts and day-ahead wind/solar forecasts for the 12 Nordic zones only. DE_LU and PL forecasts are out of scope.
   - reservoir levels, lagged to when they were published
   - RAM per CNEC from the flow-based domain
   - calendar features (hour, weekday)
+- Export-driven groups have no neighbour-side inputs; report this as a limitation.
 - Never use as inputs: shadow prices, Flow_FB (expected flow from the auction result), any day-ahead prices (Nordic, DE or PL), or actual load, wind or solar.
 - ENTSO-E's deadline for the day-ahead wind/solar forecast is 18:00 Brussels time on D-1, after the auction. Treat it as a proxy and say so in outputs.
-- Fit thresholds and scalers for step 7 on the training window only.
+- Fit thresholds and scalers for step 7 on the training window (year 1) only.
 - Statistical tests: compare within the same month, use a circular-week shift (permutation) test, and apply a Benjamini–Hochberg correction across groups.
 
 ## Working style
