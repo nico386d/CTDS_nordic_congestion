@@ -24,3 +24,8 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local report drafts, kept out of GitHub
+report_s1-3.tex
+report_q2.tex
+report_notes.md
