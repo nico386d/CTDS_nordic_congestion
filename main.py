@@ -65,6 +65,21 @@ def prepare_entsoe(data, output):
     return prices
 
 
+def fix_encoding(value):
+    """Undo UTF-8 text that was decoded with the wrong codec (an 'O' with two dots stored as two junk characters).
+    Text that is already correct is returned unchanged."""
+    if not isinstance(value, str):
+        return value
+    for codec in ("cp1252", "latin-1"):
+        try:
+            repaired = value.encode(codec).decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            continue
+        if repaired != value:
+            return repaired
+    return value
+
+
 def physical_rows(df):
     monitoring = df.cnecName.fillna("").str.match(r"(?i)^(Border_|Netposition_)")
     monitoring |= df.cneName.fillna("").str.match(r"(?i)^(Border_|Netposition_)")
@@ -130,7 +145,7 @@ def prepare_jao(data, output):
     lookup = mapping.set_index("PseudoKeyValue").OriginalValue
     for column in ["cnecName", "cneName", "contName"]:
         values = jao[column].astype("string")
-        jao[column] = values.map(lookup).fillna(values).map(lambda v: unquote(v) if isinstance(v, str) else v)
+        jao[column] = values.map(lookup).fillna(values).map(lambda v: fix_encoding(unquote(v)) if isinstance(v, str) else v)
     jao["is_physical"] = physical_rows(jao)
     element = jao.cneName.replace("", pd.NA).fillna(jao.cneEic.replace("", pd.NA)).fillna(jao.cnecName)
     jao["element_id"] = jao.tso.fillna("UNSPECIFIED") + "|" + element
