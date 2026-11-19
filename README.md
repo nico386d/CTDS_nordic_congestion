@@ -143,6 +143,7 @@ Or run a method separately:
 | Frequent itemsets | `python mothods/frequent_itemsets/frequent_itemsets.py` |
 | Cutoff sensitivity table | `python mothods/frequent_itemsets/threshold_sensitivity.py` |
 | Graph clustering (after itemsets) | `python mothods/graph_clustering/graph_clustering.py` |
+| Community activity and SE3–SE2 price findings | `python mothods/community_prices/community_prices.py` |
 | Hour clustering | `python mothods/clustering/clustering.py` |
 
 Each method saves CSVs and PNGs beside its script. Support and attribution use
@@ -150,6 +151,12 @@ interval durations, so the hourly/quarter-hourly transition does not overweight
 the later period. Apriori finds simultaneous sets before the graph method uses
 its frequent pair lift. This graph is not physical grid topology. Method-specific
 READMEs explain the output columns, assumptions and limits.
+
+The report subsection **When the communities matter for prices** has a
+[standalone reproduction workflow](mothods/community_prices/README.md). It uses
+the saved phase1 Louvain assignments and processed inputs to produce the
+Community 2 autumn comparison, Community 4 winter comparison, member details
+and one figure; no k-means rerun is needed.
 
 ## Clustering and figures
 

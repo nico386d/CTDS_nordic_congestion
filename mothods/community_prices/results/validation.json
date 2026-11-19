@@ -1,0 +1,8 @@
+{
+  "source_commit": "244fa4de17956afcd6ecd2024c93798e083224b9",
+  "inputs_match": true,
+  "native_intervals": 43110,
+  "observed_hours": 16824.0,
+  "selected_binding_matrix_matches": true,
+  "native_se3_minus_se2_max_error_eur_mwh": 0.009909684429619564
+}

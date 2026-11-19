@@ -1,0 +1,3 @@
+period,observed_hours,source_rows,numeric_shadow_price_hours,snitt2_binding_share,source_matches_binding_matrix,north_wind_gw,north_load_gw
+winter_2024_25,2160.0,2160,2160.0,0.6083333333333333,True,4.007664342592593,3.718324537037037
+winter_2025_26,2160.0,8640,2160.0,0.14884259259259258,True,2.7042500917824075,3.720928240740741

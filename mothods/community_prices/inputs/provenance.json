@@ -1,0 +1,25 @@
+{
+  "source_branch": "phase1-rerun",
+  "source_commit": "244fa4de17956afcd6ecd2024c93798e083224b9",
+  "processed_sha256": {
+    "jao.csv": "d4d001fdf1f85862e2d2b2e3af9d77f2c21971dbac0b3873442db60ac12e819b",
+    "binding_matrix.csv": "1d3e2e26df99bba57186015390a238b6477bc06cf0469c3390672aedb1fee858",
+    "intervals.csv": "f19d9413c2795e2a9a9cb490ee3ccefe1ede3d5da0c4875b255338896b08a050",
+    "prices.csv": "d778925df4fa081908974e8e2696d5ba6f8783f8a26d18188a1400a7ba72508f",
+    "environment.csv": "67027a5e4a1561dace56ba9b45e2d2ac84d4cec1963360000345f2a186624e7c"
+  },
+  "nodes_sha256_lf": "cb13761a1dd25c73eacdb24c83fa34b1508505a7ff7ac8aa44dac6ac06e7eaa8",
+  "supporting_sha256": {
+    "inputs/member_names.csv": "ee78ff9e16511f90d0b213ac34d0ede6ca44e66bbc634c5e9ab867a043ce4482",
+    "inputs/snitt2_winter_source.csv.gz": "44762d6aa2b0df59885e2f7d167a2896dfbe40cdf5cdc173495269d00666022d"
+  },
+  "snitt2_extract": {
+    "source": "Team-supplied branch_ram.csv (JAO Nordic records), 6871401222 bytes, 48260021 rows scanned in the earlier audit",
+    "source_service": "https://publicationtool.jao.eu/nordic/",
+    "selection": "After declassification with All_keys_05_2026.csv: URL-decoded cnecName before _MTU equals SVK_SNITT_2 (SE2->SE3). Keep December-February in 2024/25 and 2025/26, UTC. No shadow-price filter.",
+    "columns": "Source timestamp, id, mrId, original published_cnecName and shadowPrice. Original zero/missing values preserved; no missing shadow prices occurred in these selected windows.",
+    "rows": 10800,
+    "extraction": "Compact copy of the previously audited Snitt 2 winter rows; no new raw download claimed.",
+    "upstream_named_extract_sha256": "54c46c4a457122a44dee453cbb1e3825a4eb3bf850bc3ae996e23a4c49f07dba"
+  }
+}
