@@ -7,6 +7,8 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 from matplotlib.ticker import PercentFormatter
 import numpy as np
 import pandas as pd
@@ -162,23 +164,23 @@ def make_figure(monthly, out):
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11,
                         "axes.spines.top": False, "axes.spines.right": False,
                         "svg.fonttype": "none", "svg.hashsalt": "community-prices", "text.color": ink})
-    fig, axes = plt.subplots(2, 1, figsize=(12, 8), sharex=True)
-    fig.subplots_adjust(left=.09, right=.98, top=.84, bottom=.19, hspace=.38)
-    fig.suptitle("Different communities mattered for the Swedish price gap at different times",
-                 fontsize=16, weight="bold", y=.98)
-    fig.text(.09, .92, "Community 4: contains Snitt 2 (10 limits)", color=blue)
-    fig.text(.53, .92, "Community 2: contains CL7, CL1, CL3 (12 limits)", color=orange)
+    fig, axes = plt.subplots(2, 1, figsize=(9, 6), sharex=True)
+    fig.subplots_adjust(left=.10, right=.98, top=.84, bottom=.10, hspace=.38)
+    fig.legend(handles=[Patch(facecolor=orange, label="Community 2"),
+                        Patch(facecolor=blue, label="Community 4"),
+                        Patch(facecolor=grey, label="Other rules"),
+                        Line2D([], [], color=ink, marker="o", markersize=4,
+                               linewidth=1.5, label="Observed SE3 − SE2 price")],
+               loc="upper center", bbox_to_anchor=(.54, .995), ncol=2,
+               frameon=False, columnspacing=2, handlelength=2)
     x = np.arange(len(monthly))
     for ax in axes:
         ax.set_axisbelow(True)
         ax.grid(axis="y", color="#E8EDF1")
-        for start, end in PERIODS.values():
-            positions = np.flatnonzero(window(monthly.index, start, end))
-            ax.axvspan(positions[0] - .45, positions[-1] + .45, color="#F1F4F6", zorder=0)
     for group, color in [(4, blue), (2, orange)]:
         axes[0].plot(x, monthly[f"community_{group}_activity"], color=color, marker="o", markersize=4)
-    axes[0].set_title("A  How many members were recorded as binding?", loc="left", fontsize=12)
-    axes[0].set_ylabel("Average share of members")
+    axes[0].set_title("Community activity", loc="left", fontsize=12)
+    axes[0].set_ylabel("Members binding (%)")
     axes[0].yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
     axes[0].set_ylim(bottom=0)
     positive, negative = np.zeros(len(x)), np.zeros(len(x))
@@ -189,16 +191,12 @@ def make_figure(monthly, out):
         positive += np.maximum(values, 0)
         negative += np.minimum(values, 0)
     axes[1].plot(x, monthly.observed_se3_minus_se2, color=ink, marker="o", markersize=3,
-                 linewidth=1, label="Observed SE3 minus SE2 price")
-    axes[1].legend(frameon=False, fontsize=9)
-    axes[1].set_title("B  What did these members contribute to the price difference?", loc="left", fontsize=12)
-    axes[1].set_ylabel("Monthly average (EUR/MWh)")
+                 linewidth=1.5)
+    axes[1].set_title("Contributions to the SE3 − SE2 price difference", loc="left", fontsize=12)
+    axes[1].set_ylabel("EUR/MWh")
     axes[1].set_xticks(x, [d.strftime("%b\n%Y") if d.month == 1 or i == 0 else d.strftime("%b")
                           for i, d in enumerate(monthly.index)], fontsize=9)
     axes[1].set_xlim(-.6, len(x) - .4)
-    fig.text(.09, .10, "Shaded periods: Dec 2024–Feb 2025; Sep–Oct 2025; Dec 2025–Feb 2026. Grey bars: all other rules.", fontsize=9)
-    fig.text(.09, .066, "Activity averages members and time; it does not mean every member binds together. All hours enter the price averages.", fontsize=9)
-    fig.text(.09, .032, "Source: phase1-rerun 244fa4d. UTC, duration-weighted. Partial October 2024 omitted. Descriptive results, not causal estimates.", fontsize=9)
     for extension in ("png", "svg"):
         fig.savefig(out / f"community_activity_and_prices.{extension}", dpi=180, facecolor="white",
                     metadata={"Date": None} if extension == "svg" else None)
