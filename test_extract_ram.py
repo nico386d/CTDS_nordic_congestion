@@ -99,6 +99,7 @@ class ExtractRamTests(unittest.TestCase):
         self.assertEqual(ram.loc[stamps[3], SWEPOL], 90.)
         self.assertEqual(result["missing"], [])
         self.assertEqual(result["binding_coverage"], 1.)  # Every binding element-interval found its RAM.
+        self.assertEqual(result["resolved_names"], 2)  # P_SNITT and P_GARBLED came through the keys.
         self.assertEqual(result["format"], ".parquet")
 
         fmax = self.read("fmax.csv")

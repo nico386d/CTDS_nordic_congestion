@@ -234,6 +234,7 @@ def extract(raw_dir=RAW_DIR, keys=KEYS, processed=OUTPUT, output=OUTPUT, report_
     binding_coverage = (bound & has_ram).sum() / bound.sum() if bound.sum() else np.nan
     unmatched = [name for name, binds, has in zip(elements, bound.any(axis=0), (bound & has_ram).any(axis=0)) if binds and not has]
     missing = [name for name in elements if ram_table[name].isna().all()]
+    resolved = sum(1 for name in cache if name in lookup)  # Distinct raw names the keys translated.
     jao_path = processed / "jao.csv"
     jao_rows = None
     if jao_path.exists():
@@ -253,6 +254,7 @@ def extract(raw_dir=RAW_DIR, keys=KEYS, processed=OUTPUT, output=OUTPUT, report_
         ["## Coverage", "",
          f"- Fmax-like column: {'`' + fmax_column + '`' if fmax_column else 'none found, so no fmax.csv'}",
          f"- Virtual-zone PTDF columns (`ptdf_` outside the 12 zones): {len(extra_ptdfs)}" + (f": {', '.join(extra_ptdfs)}" if extra_ptdfs else ""),
+         f"- Distinct raw names translated through the keys: {resolved:,}",
          f"- Intervals with no row in any raw file read: {int((~seen).sum()):,}",
          f"- Binding element-intervals in the covered intervals that have a RAM value: {binding_coverage:.1%}",
          f"- Elements that bind in the covered intervals but never get a RAM value there: {len(unmatched)}" + (f": {'; '.join(unmatched)}" if unmatched else ""),
@@ -268,7 +270,7 @@ def extract(raw_dir=RAW_DIR, keys=KEYS, processed=OUTPUT, output=OUTPUT, report_
            for row in swepol.itertuples()] + [""],
         ["## Output sizes", ""] + [f"- `{name}`: {(output / name).stat().st_size / 1e6:.1f} MB" for name in outputs],
     ])
-    return {"ratios": ratios, "missing": missing, "unmatched": unmatched, "binding_coverage": binding_coverage, "extra_rows": extra_rows,
+    return {"ratios": ratios, "missing": missing, "unmatched": unmatched, "binding_coverage": binding_coverage, "extra_rows": extra_rows, "resolved_names": resolved,
             "jao_rows": jao_rows, "report": text, "fmax_column": fmax_column, "format": files[0].suffix, "intervals_covered": int(seen.sum())}
 
 
