@@ -12,7 +12,7 @@ It writes `data/processed/inputs.csv`: one row per hour of the timeline, UTC. Th
 
 | Columns | Source and rule |
 | --- | --- |
-| `load_fc_<zone>`, `wind_fc_<zone>`, `solar_fc_<zone>` | ENTSO-E day-ahead forecasts for the 12 Nordic zones, MW. Wind is onshore plus offshore and counts only when every wind column is present |
+| `load_fc_<zone>`, `wind_fc_<zone>`, `solar_fc_<zone>` | ENTSO-E day-ahead forecasts for the 12 Nordic zones, MW. Wind is onshore plus offshore and counts only when every wind column is present. NO2 wind is onshore only: its offshore forecast isn't published before 9 Sep 2025 and never exceeds 5.6 MW, so including it would leave NO2 wind missing for almost all of year 1 |
 | `residual_fc_<zone>` | Load minus wind minus solar forecast; missing if any part is missing |
 | `reservoir_NO_lag7d`, `reservoir_SE_lag7d` | Reservoir storage from `environment.csv`, shifted by 7 days so each hour only sees values at least a week old |
 | `hour_local`, `weekday_local`, `month_local` | Calendar in Nordic local time (CET/CEST); weekday 0 is Monday |
@@ -50,7 +50,7 @@ step 7 groups: 1, 2, 3, 4, 5, 6, 16, 21, 23, 37, 42; qualifying elements: 59
 | DK2 | 0.0% | 1.3% | 1.0% | 1.9% |
 | FI | 0.0% | 0.0% | 0.1% | 0.1% |
 | NO1 | 0.0% | 0.0% | 0.0% | 0.0% |
-| NO2 | 0.0% | 44.9% | 0.0% | 44.9% |
+| NO2 | 0.0% | 0.0% | 0.0% | 0.0% |
 | NO3 | 0.0% | 0.0% | 0.0% | 0.0% |
 | NO4 | 0.0% | 0.0% | 0.0% | 0.0% |
 | NO5 | 0.0% | 0.0% | 0.0% | 0.0% |
@@ -104,7 +104,7 @@ Forecast minus actual, MW, over hours where both exist. Correlation is blank whe
 | NO1 | wind | 16,824 | 29 | -3 | 0.924 |
 | NO1 | solar | 16,824 | 1 | -1 |  |
 | NO2 | load | 16,820 | 142 | -34 | 0.970 |
-| NO2 | wind | 9,266 | 82 | +36 | 0.959 |
+| NO2 | wind | 9,626 | 81 | +33 | 0.959 |
 | NO3 | load | 16,821 | 106 | -31 | 0.956 |
 | NO3 | wind | 16,824 | 96 | +9 | 0.954 |
 | NO3 | solar | 8,882 | 0 | +0 |  |

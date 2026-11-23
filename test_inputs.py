@@ -25,6 +25,9 @@ class InputsTests(unittest.TestCase):
         self.assertTrue(np.isnan(result.loc[hours[1], "wind"]))  # A missing offshore value leaves wind missing, not 10.
         self.assertEqual(result.loc[hours[1], "solar"], 4.)
         self.assertTrue(np.isnan(result.loc[hours[1], "residual"]))
+        onshore = zone_forecasts(load, wind_solar, hours, onshore_only=True)  # The NO2 rule: offshore is left out.
+        self.assertEqual(onshore.wind.tolist(), [10., 10.])
+        self.assertEqual(onshore.loc[hours[0], "residual"], 86.)
 
     def test_forecast_files_become_zone_columns(self):
         with tempfile.TemporaryDirectory() as folder:

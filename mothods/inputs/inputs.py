@@ -20,6 +20,7 @@ FORECASTS = DATA / "entsoe"
 YEAR1 = ("2024-10-30", "2025-10-01")  # UTC, end exclusive
 RESERVOIR_LAG = pd.Timedelta(days=7)
 LOCAL_TIME = "Europe/Stockholm"  # Calendar features use Nordic local time (CET/CEST).
+ONSHORE_ONLY = {"NO2"}  # NO2's offshore wind forecast isn't published before 9 Sep 2025 and never exceeds 5.6 MW.
 
 
 def in_window(index, window):
@@ -36,15 +37,17 @@ def read_forecast(path):
     return frame
 
 
-def zone_forecasts(load, wind_solar, hours):
-    """Hourly load, wind (onshore plus offshore), solar and residual load. An hour needs complete observations, and wind
-    needs every wind column, so a missing part leaves the hour missing rather than smaller."""
+def zone_forecasts(load, wind_solar, hours, onshore_only=False):
+    """Hourly load, wind (onshore plus offshore, or onshore only if asked), solar and residual load. An hour needs complete
+    observations, and wind needs every wind column it uses, so a missing part leaves the hour missing rather than smaller."""
     load_columns = [column for column in load if "load" in column.lower()]
     if len(load_columns) != 1:
         raise ValueError(f"Expected one load column, found {list(load.columns)}")
     parts = {}
     for kind in ["wind", "solar"]:
         columns = [column for column in wind_solar if kind in column.lower()]
+        if kind == "wind" and onshore_only:
+            columns = [column for column in columns if "onshore" in column.lower()]
         parts[kind] = wind_solar[columns].sum(axis=1, min_count=len(columns)) if columns else pd.Series(np.nan, index=wind_solar.index)
     native = pd.DataFrame(parts)
     result = pd.DataFrame({"load": hourly(load[load_columns], hours).iloc[:, 0]})
@@ -58,7 +61,7 @@ def forecast_features(forecast_dir, hours, zones=ZONES):
     columns = {}
     for zone in zones:
         frame = zone_forecasts(read_forecast(forecast_dir / "load_forecast" / f"{zone}.csv"),
-                               read_forecast(forecast_dir / "wind_solar_forecast" / f"{zone}.csv"), hours)
+                               read_forecast(forecast_dir / "wind_solar_forecast" / f"{zone}.csv"), hours, onshore_only=zone in ONSHORE_ONLY)
         for kind in frame:
             columns[f"{kind}_fc_{zone}"] = frame[kind]
     return pd.DataFrame(columns, index=hours)
@@ -127,7 +130,7 @@ It writes `data/processed/inputs.csv`: one row per hour of the timeline, UTC. Th
 
 | Columns | Source and rule |
 | --- | --- |
-| `load_fc_<zone>`, `wind_fc_<zone>`, `solar_fc_<zone>` | ENTSO-E day-ahead forecasts for the 12 Nordic zones, MW. Wind is onshore plus offshore and counts only when every wind column is present |
+| `load_fc_<zone>`, `wind_fc_<zone>`, `solar_fc_<zone>` | ENTSO-E day-ahead forecasts for the 12 Nordic zones, MW. Wind is onshore plus offshore and counts only when every wind column is present. NO2 wind is onshore only: its offshore forecast isn't published before 9 Sep 2025 and never exceeds 5.6 MW, so including it would leave NO2 wind missing for almost all of year 1 |
 | `residual_fc_<zone>` | Load minus wind minus solar forecast; missing if any part is missing |
 | `reservoir_NO_lag7d`, `reservoir_SE_lag7d` | Reservoir storage from `environment.csv`, shifted by 7 days so each hour only sees values at least a week old |
 | `hour_local`, `weekday_local`, `month_local` | Calendar in Nordic local time (CET/CEST); weekday 0 is Monday |
