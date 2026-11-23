@@ -12,7 +12,7 @@ It writes `data/processed/inputs.csv`: one row per hour of the timeline, UTC. Th
 
 | Columns | Source and rule |
 | --- | --- |
-| `load_fc_<zone>`, `wind_fc_<zone>`, `solar_fc_<zone>` | ENTSO-E day-ahead forecasts for the 12 Nordic zones, MW. Wind is onshore plus offshore and counts only when every wind column is present. NO2 wind is onshore only: its offshore forecast isn't published before 9 Sep 2025 and never exceeds 5.6 MW, so including it would leave NO2 wind missing for almost all of year 1 |
+| `load_fc_<zone>`, `wind_fc_<zone>`, `solar_fc_<zone>` | ENTSO-E day-ahead forecasts for the 12 Nordic zones, MW. Wind is onshore plus offshore and counts only when every wind column is present. NO2 wind is onshore only for the whole period, so the series means the same thing in both years. Its offshore forecast isn't published before 9 Sep 2025 and never exceeds 5.6 MW |
 | `residual_fc_<zone>` | Load minus wind minus solar forecast; missing if any part is missing |
 | `reservoir_NO_lag7d`, `reservoir_SE_lag7d` | Reservoir storage from `environment.csv`, shifted by 7 days so each hour only sees values at least a week old |
 | `hour_local`, `weekday_local`, `month_local` | Calendar in Nordic local time (CET/CEST); weekday 0 is Monday |
