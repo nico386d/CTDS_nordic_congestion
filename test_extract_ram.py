@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from extract_ram import add_to_histogram, empty_histogram, extract, find_fmax_column, histogram_median, window_medians
+from extract_ram import add_to_histogram, empty_histogram, extract, find_fmax_column, histogram_median, parse_args, window_medians
 from main import ZONES, prepare_jao
 
 T0, T1, T2, T3 = (f"2024-10-30T0{hour}:00:00Z" for hour in range(4))
@@ -72,9 +72,12 @@ class ExtractRamTests(unittest.TestCase):
         with redirect_stdout(StringIO()):
             prepare_jao(self.data, self.output)
 
-    def run_extract(self):
+    def run_extract(self, **options):
+        settings = {"raw_dir": self.data / "jao/shadow_price", "keys": self.data / "jao/declassification.zip",
+                    "processed": self.output, "output": self.output, "report_path": self.report}
+        settings.update(options)
         with redirect_stdout(StringIO()):
-            return extract(self.data, self.output, self.report)
+            return extract(**settings)
 
     def read(self, name):
         return pd.read_csv(self.output / name, index_col="timestamp", parse_dates=["timestamp"])
@@ -95,6 +98,8 @@ class ExtractRamTests(unittest.TestCase):
         self.assertTrue(np.isnan(ram.loc[stamps[2], SWEPOL]))  # No rows means missing, not zero.
         self.assertEqual(ram.loc[stamps[3], SWEPOL], 90.)
         self.assertEqual(result["missing"], [])
+        self.assertEqual(result["binding_coverage"], 1.)  # Every binding element-interval found its RAM.
+        self.assertEqual(result["format"], ".parquet")
 
         fmax = self.read("fmax.csv")
         self.assertEqual(result["fmax_column"], "fmax")
@@ -124,7 +129,7 @@ class ExtractRamTests(unittest.TestCase):
         self.assertAlmostEqual(result["ratios"]["non-binding"]["median"], .1, delta=.002)
         saved = self.report.read_text(encoding="utf-8")
         self.assertEqual(saved.strip(), result["report"].strip())
-        for text in ["`ptdf_SE4_SP`: in 1 of 2 files", "`fmax`", "elements with no RAM value in ram.csv: 0", "| binding |", "SVK\\|Svk_SwePol", "22 Sep-3 Oct 2025 | no data", "rest of the period | 90.0", "`ram.csv`", "`jao_extra.csv`", "equal: True"]:
+        for text in ["`ptdf_SE4_SP`: in 1 of 2 files", "`fmax`", "elements with no RAM value at all: 0", "have a RAM value: 100.0%", "| binding |", "SVK\\|Svk_SwePol", "22 Sep-3 Oct 2025 | no data", "rest of the period | 90.0", "`ram.csv`", "`jao_extra.csv`", "equal: True"]:
             self.assertIn(text, saved)
 
     def test_no_fmax_output_without_such_a_column(self):
@@ -146,13 +151,42 @@ class ExtractRamTests(unittest.TestCase):
             self.run_extract()
 
     def test_missing_inputs_stop_before_writing(self):
-        with self.assertRaisesRegex(FileNotFoundError, "No daily JAO parquet files"):
+        with self.assertRaisesRegex(FileNotFoundError, "No daily JAO parquet or CSV files"):
             self.run_extract()
         pd.DataFrame(day_one()).to_parquet(self.data / "jao/shadow_price/20241030T0000_20241031T0000.parquet")
         with self.assertRaisesRegex(FileNotFoundError, "declassification.zip"):
             self.run_extract()
         self.assertEqual(list(self.output.iterdir()), [])
         self.assertFalse(self.report.exists())
+
+    def test_csv_raw_files_give_the_same_result_as_parquet(self):
+        self.write_raw()
+        self.run_extract()
+        csv_dir, csv_out = self.root / "raw_csv", self.root / "csv_out"
+        csv_dir.mkdir()
+        for path in (self.data / "jao/shadow_price").glob("*.parquet"):
+            pd.read_parquet(path).to_csv(csv_dir / f"{path.stem}.csv", index=False)
+        result = self.run_extract(raw_dir=csv_dir, output=csv_out)
+        self.assertEqual(result["format"], ".csv")
+        pd.testing.assert_frame_equal(pd.read_csv(csv_out / "ram.csv"), pd.read_csv(self.output / "ram.csv"))
+        pd.testing.assert_frame_equal(pd.read_csv(csv_out / "jao_extra.csv"), pd.read_csv(self.output / "jao_extra.csv"))
+
+    def test_days_limit_a_trial_run_and_output_can_go_elsewhere(self):
+        self.write_raw()
+        trial = self.root / "trial"
+        result = self.run_extract(output=trial, report_path=trial / "report.md", days=["20241031"])
+        self.assertEqual(result["intervals_covered"], 2)  # Only the second file's two hours.
+        self.assertEqual((result["extra_rows"], result["jao_rows"]), (1, 1))  # Compared over the covered intervals only.
+        self.assertTrue((trial / "ram.csv").exists())
+        self.assertFalse((self.output / "ram.csv").exists())  # The processed folder is left alone.
+        self.assertIn("trial run", (trial / "report.md").read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(FileNotFoundError, "20990101"):
+            self.run_extract(output=trial, days=["20990101"])
+
+    def test_command_line_options(self):
+        args = parse_args(["--raw-dir", "raw", "--keys", "keys.zip", "--output-dir", "out", "--report", "r.md", "--days", "20250114", "20250925"])
+        self.assertEqual((args.raw_dir, args.keys, args.output_dir, args.report), (Path("raw"), Path("keys.zip"), Path("out"), Path("r.md")))
+        self.assertEqual(args.days, ["20250114", "20250925"])
 
     def test_histogram_median(self):
         histogram = empty_histogram()

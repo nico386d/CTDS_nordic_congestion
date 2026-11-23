@@ -1,9 +1,12 @@
-"""Extract RAM, Fmax and virtual-zone PTDFs from the raw daily JAO files. Run from the project: python extract_ram.py
+"""Extract RAM, Fmax and virtual-zone PTDFs from the raw daily JAO files. Run from the project: python extract_ram.py --help
 
-Needs the raw files described in data/README.md, plus binding_matrix.csv and intervals.csv in data/processed.
-Writes ram.csv, fmax.csv (if the raw files have such a column) and jao_extra.csv to data/processed, and a report to
-scratch/extract_ram_report.md. flowFb in jao_extra.csv is for step 8 only and must never be a model input."""
+Needs the raw daily files and declassification.zip described in data/README.md, plus binding_matrix.csv, intervals.csv
+and jao.csv in data/processed. Writes ram.csv, fmax.csv (if the raw files have such a column) and jao_extra.csv to the
+output folder (default data/processed), and a report. flowFb in jao_extra.csv is for step 8 only and must never be a
+model input."""
+import argparse
 from collections import Counter
+from pathlib import Path
 from urllib.parse import unquote
 from zipfile import ZipFile
 
@@ -14,25 +17,39 @@ import pyarrow.parquet as pq
 from main import BINDING_THRESHOLD, DATA, END, OUTPUT, ROOT, START, ZONES, fix_encoding, physical_rows
 from mothods.frequent_itemsets.threshold_sensitivity import weighted_median
 
+RAW_DIR = DATA / "jao/shadow_price"
+KEYS = DATA / "jao/declassification.zip"
+REPORT = ROOT / "scratch/extract_ram_report.md"
 ZONE_PTDFS = {f"ptdf_{zone}" for zone in ZONES}
 REQUIRED = ["id", "dateTimeUtc", "mrId", "cnecName", "cnecType", "tso", "cneName", "cneEic", "shadowPrice"]
+TEXT_COLUMNS = {"id", "dateTimeUtc", "mrId", "cnecName", "cnecType", "tso", "cneName", "cneEic"}
 MEASURES = ["ram", "flowFb"]
 WINDOWS = {"22 Sep-3 Oct 2025": ("2025-09-22", "2025-10-04"), "13 Feb-29 Apr 2026": ("2026-02-13", "2026-04-30")}  # UTC, end exclusive
 RATIO_LIMIT, RATIO_STEP = 10., .001  # The flowFb/RAM medians come from a histogram, so memory stays low.
 
 
-def daily_files(data):
-    """The same daily files main.py reads."""
-    files = sorted(p for p in (data / "jao/shadow_price").glob("*.parquet")
-                   if START.strftime("%Y%m%d") <= p.name[:8] < END.strftime("%Y%m%d"))
+def daily_files(raw_dir, days=None):
+    """The same daily files main.py reads: .parquet, or .csv if the folder has no parquet files. days limits a trial run."""
+    in_window = lambda path: START.strftime("%Y%m%d") <= path.name[:8] < END.strftime("%Y%m%d")
+    files = []
+    for pattern in ("*.parquet", "*.csv"):
+        files = sorted(path for path in Path(raw_dir).glob(pattern) if in_window(path))
+        if files:
+            break
     if not files:
-        raise FileNotFoundError(f"No daily JAO parquet files in {data / 'jao/shadow_price'}; see data/README.md")
+        raise FileNotFoundError(f"No daily JAO parquet or CSV files in {raw_dir}; see data/README.md")
+    if days:
+        found = {path.name[:8] for path in files}
+        unknown = sorted(set(days) - found)
+        if unknown:
+            raise FileNotFoundError(f"No daily file for {unknown} in {raw_dir}")
+        files = [path for path in files if path.name[:8] in set(days)]
     return files
 
 
-def load_lookup(data):
+def load_lookup(path):
     """Pseudonym -> original name, with main.py's check that the inversion is unambiguous."""
-    path = data / "jao/declassification.zip"
+    path = Path(path)
     if not path.exists():
         raise FileNotFoundError(f"{path} is missing. Element names cannot match binding_matrix.csv without it; see data/README.md")
     with ZipFile(path) as archive:
@@ -43,9 +60,13 @@ def load_lookup(data):
     return mapping.set_index("PseudoKeyValue").OriginalValue.to_dict()
 
 
+def file_columns(path):
+    return pq.read_schema(path).names if path.suffix == ".parquet" else pd.read_csv(path, nrows=0).columns.tolist()
+
+
 def scan_columns(files):
-    """Read only the file footers: the columns of each file, and in how many files each column appears."""
-    names = {path: pq.read_schema(path).names for path in files}
+    """Read only the file footers or headers: the columns of each file, and in how many files each column appears."""
+    names = {path: file_columns(path) for path in files}
     counts = Counter(name for columns in names.values() for name in columns)
     for path, columns in names.items():
         missing = [column for column in REQUIRED if column not in columns]
@@ -65,14 +86,18 @@ def find_fmax_column(names):
 
 def read_day(path, available, columns):
     """One daily file, with main.py's filters. Columns a file doesn't have stay missing."""
-    frame = pd.read_parquet(path, columns=[column for column in columns if column in available]).reindex(columns=columns).drop_duplicates()
+    wanted = [column for column in columns if column in available]
+    if path.suffix == ".parquet":
+        frame = pd.read_parquet(path, columns=wanted)
+    else:
+        frame = pd.read_csv(path, usecols=wanted, dtype={column: "string" for column in wanted if column in TEXT_COLUMNS})
+    frame = frame.reindex(columns=columns).drop_duplicates()
     frame = frame.rename(columns={"dateTimeUtc": "timestamp"})
     frame["timestamp"] = pd.to_datetime(frame.timestamp, utc=True, errors="raise")
     frame = frame.loc[frame.timestamp.ge(START) & frame.timestamp.lt(END)].copy()
     if frame.duplicated(["timestamp", "id"]).any():
         raise ValueError(f"{path}: conflicting duplicate JAO IDs")
-    text_columns = {"timestamp", "id", "mrId", "cnecName", "cnecType", "tso", "cneName", "cneEic"}
-    for column in frame.columns.difference(list(text_columns)):
+    for column in frame.columns.difference(list(TEXT_COLUMNS | {"timestamp"})):
         frame[column] = pd.to_numeric(frame[column], errors="raise")
     return frame
 
@@ -139,14 +164,17 @@ def write_report(path, sections):
     return text
 
 
-def extract(data=DATA, output=OUTPUT, report_path=ROOT / "scratch/extract_ram_report.md"):
-    files = daily_files(data)
-    lookup = load_lookup(data)
+def extract(raw_dir=RAW_DIR, keys=KEYS, processed=OUTPUT, output=OUTPUT, report_path=REPORT, days=None):
+    raw_dir, processed, output, report_path = Path(raw_dir), Path(processed), Path(output), Path(report_path)
+    files = daily_files(raw_dir, days)
+    lookup = load_lookup(keys)
     available, counts = scan_columns(files)
-    elements = pd.read_csv(output / "binding_matrix.csv", nrows=0).columns.drop("timestamp").tolist()
-    duration = pd.read_csv(output / "intervals.csv", index_col="timestamp", parse_dates=["timestamp"]).duration_hours
+    matrix = pd.read_csv(processed / "binding_matrix.csv", index_col="timestamp", parse_dates=["timestamp"])
+    elements = matrix.columns.tolist()
+    duration = pd.read_csv(processed / "intervals.csv", index_col="timestamp", parse_dates=["timestamp"]).duration_hours
     intervals, weights = duration.index, duration.to_numpy(float)
     index_of = {name: i for i, name in enumerate(elements)}
+    output.mkdir(parents=True, exist_ok=True)
 
     extra_ptdfs = sorted(name for name in counts if name.startswith("ptdf_") and name not in ZONE_PTDFS)
     fmax_column = find_fmax_column(counts)
@@ -200,23 +228,36 @@ def extract(data=DATA, output=OUTPUT, report_path=ROOT / "scratch/extract_ram_re
         pd.DataFrame(fmax, index=intervals, columns=elements).to_csv(output / "fmax.csv")
     partial.replace(output / "jao_extra.csv")
 
+    # Name check: every element-interval that binds in binding_matrix.csv should have a RAM value.
+    bound = matrix.to_numpy(bool)[seen]
+    has_ram = np.isfinite(ram[seen])
+    binding_coverage = (bound & has_ram).sum() / bound.sum() if bound.sum() else np.nan
+    unmatched = [name for name, binds, has in zip(elements, bound.any(axis=0), (bound & has_ram).any(axis=0)) if binds and not has]
     missing = [name for name in elements if ram_table[name].isna().all()]
-    jao_path = output / "jao.csv"
-    jao_rows = len(pd.read_csv(jao_path, usecols=["timestamp"])) if jao_path.exists() else None
+    jao_path = processed / "jao.csv"
+    jao_rows = None
+    if jao_path.exists():
+        stamps = pd.DatetimeIndex(pd.read_csv(jao_path, usecols=["timestamp"], parse_dates=["timestamp"]).timestamp)
+        jao_rows = int(seen[intervals.get_indexer(stamps.as_unit(intervals.unit))].sum())
     swepol = window_medians(ram_table, duration, [name for name in elements if "swepol" in name.lower()])
     ratios = {label: {"median": histogram_median(histogram), "median_absolute": histogram_median(histogram, absolute=True)}
               for label, histogram in histograms.items()}
     outputs = [name for name in ["ram.csv", "fmax.csv", "jao_extra.csv"] if (output / name).exists()]
 
+    scope = f"days {', '.join(sorted(days))} only (trial run)" if days else "all daily files in the study window"
     text = write_report(report_path, [
-        ["# extract_ram report", "", f"Files read: {len(files)}. Intervals: {len(intervals):,}. Elements: {len(elements)}.", ""],
+        ["# extract_ram report", "",
+         f"Files read: {len(files)} {files[0].suffix} files from `{raw_dir}`, {scope}. Keys: `{Path(keys).name}` ({len(lookup):,} entries).",
+         f"Intervals covered: {int(seen.sum()):,} of {len(intervals):,}. Elements: {len(elements)}.", ""],
         ["## Raw columns", ""] + [f"- `{name}`: in {count} of {len(files)} files" for name, count in sorted(counts.items())] + [""],
         ["## Coverage", "",
          f"- Fmax-like column: {'`' + fmax_column + '`' if fmax_column else 'none found, so no fmax.csv'}",
          f"- Virtual-zone PTDF columns (`ptdf_` outside the 12 zones): {len(extra_ptdfs)}" + (f": {', '.join(extra_ptdfs)}" if extra_ptdfs else ""),
-         f"- Intervals with no row in any raw file: {int((~seen).sum())}",
-         f"- binding_matrix elements with no RAM value in ram.csv: {len(missing)}" + (f": {'; '.join(missing)}" if missing else ""),
-         f"- jao_extra.csv rows: {extra_rows:,}; jao.csv rows: {'not found' if jao_rows is None else format(jao_rows, ',')}; "
+         f"- Intervals with no row in any raw file read: {int((~seen).sum()):,}",
+         f"- Binding element-intervals in the covered intervals that have a RAM value: {binding_coverage:.1%}",
+         f"- Elements that bind in the covered intervals but never get a RAM value there: {len(unmatched)}" + (f": {'; '.join(unmatched)}" if unmatched else ""),
+         f"- binding_matrix elements with no RAM value at all: {len(missing)}",
+         f"- jao_extra.csv rows: {extra_rows:,}; jao.csv rows in the covered intervals: {'not found' if jao_rows is None else format(jao_rows, ',')}; "
          f"equal: {'unknown' if jao_rows is None else extra_rows == jao_rows}", ""],
         ["## flowFb / RAM", "", "Physical rows of binding_matrix elements, weighted by interval duration, accurate to 0.001. "
          f"Rows with missing values or RAM = 0 are skipped. Ratios beyond +/-{RATIO_LIMIT:g} count at the edge. flowFb is for step 8 only, never a model input.", "",
@@ -227,8 +268,20 @@ def extract(data=DATA, output=OUTPUT, report_path=ROOT / "scratch/extract_ram_re
            for row in swepol.itertuples()] + [""],
         ["## Output sizes", ""] + [f"- `{name}`: {(output / name).stat().st_size / 1e6:.1f} MB" for name in outputs],
     ])
-    return {"ratios": ratios, "missing": missing, "extra_rows": extra_rows, "jao_rows": jao_rows, "report": text, "fmax_column": fmax_column}
+    return {"ratios": ratios, "missing": missing, "unmatched": unmatched, "binding_coverage": binding_coverage, "extra_rows": extra_rows,
+            "jao_rows": jao_rows, "report": text, "fmax_column": fmax_column, "format": files[0].suffix, "intervals_covered": int(seen.sum())}
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="Extract RAM, Fmax and virtual-zone PTDFs from the raw daily JAO files.")
+    parser.add_argument("--raw-dir", type=Path, default=RAW_DIR, help="folder with the daily JAO files (.parquet, or .csv if it has no parquet files)")
+    parser.add_argument("--keys", type=Path, default=KEYS, help="declassification.zip containing All_keys_05_2026.csv")
+    parser.add_argument("--output-dir", type=Path, default=OUTPUT, help="where ram.csv, fmax.csv and jao_extra.csv go (default data/processed)")
+    parser.add_argument("--report", type=Path, default=REPORT, help="where the markdown report goes")
+    parser.add_argument("--days", nargs="+", metavar="YYYYMMDD", help="read only these daily files, for a trial run")
+    return parser.parse_args(argv)
 
 
 if __name__ == "__main__":
-    extract()
+    args = parse_args()
+    extract(args.raw_dir, args.keys, OUTPUT, args.output_dir, args.report, args.days)
