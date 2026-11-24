@@ -8,7 +8,7 @@ Question: What creates Nordic zonal price spreads, and can it be seen coming?
   - Step 4: answer key of expensive congestion events per Louvain group.
   - Step 5: collect information known before the day-ahead auction.
   - Step 6: compare event and non-event hours.
-  - Step 7: a random forest as the main model, with logistic regression and a month-only model as baselines. Fit on year 1 (2024-10-30 to 2025-09-30) and tested on year 2 (2025-10-01 to 2026-09-30).
+  - Step 7: a random forest as the main model, with logistic regression and a month-only model as baselines. Fit on year 1 (2024-10-30 to 2025-09-30) and tested on year 2 (2025-10-01 to 2026-09-30). Done and frozen on 24 Nov 2026 (mothods/predict, v2; the headline verdict uses the week-shuffle chance test). Make no further changes to its labels, inputs or models.
   - Stretch goals: step 8, congestion cost in euros; step 9, change-point detection (PELT, ruptures) on group activity.
 - Course methods: Apriori, Louvain and k-means are in-class. Logistic regression and change-point detection are the two out-of-class methods and must be labelled as such. Price reconstruction is a foundation, not a counted method.
 
