@@ -7,7 +7,8 @@ import pandas as pd
 
 from mothods.predict.predict import (MISSING, benjamini_hochberg, block_bootstrap, calendar_dummies, chance_test, check_features,
                                      cut_hours, element_labels, family_of, feature_sets, fit_logistic, group_ram_columns, is_reversed,
-                                     judge, month_baseline, most_frequent_element, prepare, verdict, verdict_v1, week_blocks)
+                                     judge, month_baseline, most_frequent_element, prepare, verdict, verdict_v1, week_blocks,
+                                     week_shuffle)
 
 INPUTS = Path(__file__).resolve().parent / "data/processed/inputs.csv"
 
@@ -114,6 +115,24 @@ class StatisticsTests(unittest.TestCase):
         self.assertEqual(p, float(np.mean(null >= 1.)))
         self.assertEqual(p_below, 1.)  # Every shuffle scores at most a perfect 1.
 
+    def test_week_shuffle_moves_whole_weeks(self):
+        labels = np.arange(168 * 3 + 5)  # Three full weeks and a 5-hour tail.
+        shuffled = week_shuffle(labels, np.random.default_rng(3))
+        self.assertEqual(sorted(shuffled.tolist()), labels.tolist())
+        blocks = shuffled[:168 * 3].reshape(3, 168)
+        self.assertEqual(sorted(blocks[:, 0].tolist()), [0, 168, 336])  # Each block starts at a week's first hour...
+        self.assertTrue((np.diff(blocks, axis=1) == 1).all())  # ...and keeps its hours in order (hour of day, weekday).
+        self.assertEqual(shuffled[-5:].tolist(), labels[-5:].tolist())  # The part-week stays in place.
+        self.assertFalse((shuffled == labels).all())
+
+    def test_chance_test_uses_the_given_shuffle(self):
+        x = pd.DataFrame({"load_fc_SE3": np.arange(40.)})
+        y = (np.arange(40) % 10 < 3).astype(int)
+        constant = lambda seed: np.zeros(20, int)  # A shuffle with one class can't train a forest: scored as missing.
+        null, p, _ = chance_test(x.iloc[:20], None, x.iloc[20:], y[20:], real_auc=.8, shuffles=3, trees=5, permute=constant)
+        self.assertTrue(np.isnan(null).all())
+        self.assertTrue(np.isnan(p))
+
     def test_benjamini_hochberg(self):
         q = benjamini_hochberg([.01, .04, .03, .2, np.nan])
         np.testing.assert_allclose(q[:4], [.04, .04 * 4 / 3, .04 * 4 / 3, .2])
@@ -140,6 +159,11 @@ class StatisticsTests(unittest.TestCase):
         self.assertEqual(forest.reversed.tolist(), [True, False, False, False])
         np.testing.assert_allclose(forest.q_value[:3], [1., 0., .015])  # Corrected across the three groups with a p-value.
         self.assertTrue(judged.loc[judged.model.eq("month"), "verdict"].isna().all())
+        self.assertNotIn("verdict_week", judged.columns)  # Only once the week-shuffle test has been run.
+        with_week = pd.DataFrame(rows).assign(p_week=lambda frame: np.where(frame.group.eq("2"), .2, frame.p_value))
+        forest = judge(with_week).set_index("group").loc[lambda frame: frame.model.eq("random forest")]
+        self.assertEqual(forest.verdict_week.tolist(), ["not predictable", "not predictable", "seasonal only", "can't be judged"])
+        self.assertEqual(forest.verdict.tolist()[1], "predictable")  # The hour-shuffle verdict is untouched.
 
     def test_v1_rule_is_kept_for_the_comparison(self):
         row = lambda roc, low, p95: pd.Series({"roc_auc": roc, "roc_low": low, "null_p95": p95})

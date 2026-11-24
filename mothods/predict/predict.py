@@ -39,6 +39,7 @@ FOREST = dict(n_estimators=500, min_samples_leaf=20, class_weight="balanced", ra
 SHUFFLES = 200  # Forests refitted on shuffled year 1 labels per group: the chance test.
 NULL_TREES = 200  # Trees in each shuffled forest, to save time.
 ALPHA = .05  # Benjamini-Hochberg false discovery rate for the chance test.
+WEEK = 168  # Hours per block in the stricter week-shuffle chance test.
 FAMILY_REPEATS, COLUMN_REPEATS = 5, 3
 MISSING = "__missing"
 LEFT_OUT = {"month_local"}  # Known before the auction, but with one training year a model can't tell season from episode.
@@ -166,15 +167,41 @@ def block_bootstrap(y, p, blocks, n=BOOTSTRAPS, seed=SEED):
     return [low[0], high[0], low[1], high[1], low[2], high[2]]
 
 
-def chance_test(train_x, train_y, test_x, test_y, real_auc, shuffles=SHUFFLES, trees=NULL_TREES):
+def chance_test(train_x, train_y, test_x, test_y, real_auc, shuffles=SHUFFLES, trees=NULL_TREES, permute=None):
     """Refit the forest on shuffled year 1 labels and score each on year 2. p is the share of shuffles scoring at least as
-    high as the real model; p_below is the share scoring at most as low."""
-    null = np.array([scores(test_y, fit_forest(train_x, np.random.default_rng(seed).permutation(train_y), trees)(test_x))[0]
-                     for seed in range(shuffles)])
+    high as the real model; p_below is the share scoring at most as low. permute(seed) gives one shuffle of the training
+    labels; the default shuffles single hours."""
+    permute = permute or (lambda seed: np.random.default_rng(seed).permutation(train_y))
+    null = []
+    for seed in range(shuffles):
+        labels = permute(seed)
+        null.append(scores(test_y, fit_forest(train_x, labels, trees)(test_x))[0] if len(np.unique(labels)) > 1 else np.nan)
+    null = np.array(null)
     finite = null[np.isfinite(null)]
     if not len(finite) or not np.isfinite(real_auc):
         return null, np.nan, np.nan
     return null, float(np.mean(finite >= real_auc)), float(np.mean(finite <= real_auc))
+
+
+def week_shuffle(labels, rng, week=WEEK):
+    """Swap whole 7-day blocks of a year's hourly labels, counted from its first hour. The order inside each block is kept;
+    a trailing part-week stays in place."""
+    labels = np.asarray(labels)
+    blocks = len(labels) // week
+    moved = labels[:blocks * week].reshape(blocks, week)[rng.permutation(blocks)].ravel()
+    return np.concatenate([moved, labels[blocks * week:]])
+
+
+def week_chance_test(inputs, y, cut, columns, real_auc, shuffles=SHUFFLES):
+    """The stricter chance test: year 1 labels move in whole weeks (capacity-cut hours included), then the shuffled forests
+    train on the usual training hours. Hour of day, weekday and the episodes inside a week stay together."""
+    cut = np.asarray(cut, bool)
+    year1 = in_window(inputs.index, YEARS["y1"])
+    train_rows, test_rows = year1 & ~cut, in_window(inputs.index, YEARS["y2"]) & ~cut
+    train_x, test_x, _ = prepare(inputs.loc[train_rows], inputs.loc[test_rows], columns)
+    year_labels, keep = y[year1].to_numpy(int), ~cut[year1]
+    return chance_test(train_x, None, test_x, y[test_rows].to_numpy(int), real_auc, shuffles,
+                       permute=lambda seed: week_shuffle(year_labels, np.random.default_rng(seed))[keep])
 
 
 def benjamini_hochberg(p):
@@ -353,7 +380,48 @@ def judge(results):
     for i in np.flatnonzero(forest):
         row = results.iloc[i]
         verdicts[i], flags[i] = verdict(q[i], row.roc_low, month[row.group]), is_reversed(row.roc_high)
-    return results.assign(q_value=q, verdict=verdicts, reversed=flags)
+    results = results.assign(q_value=q, verdict=verdicts, reversed=flags)
+    if "p_week" in results.columns:  # The stricter week-shuffle test, judged by the same rules.
+        q_week, verdicts_week = np.full(len(results), np.nan), np.full(len(results), None, dtype=object)
+        q_week[forest] = benjamini_hochberg(results.loc[forest, "p_week"].to_numpy())
+        for i in np.flatnonzero(forest):
+            verdicts_week[i] = verdict(q_week[i], results.iloc[i].roc_low, month[results.iloc[i].group])
+        results = results.assign(q_week=q_week, verdict_week=verdicts_week)
+    return results
+
+
+def run_week_test(data, shuffles, output):
+    """Add the week-shuffle chance test to the saved results, for every group and exploratory element."""
+    inputs, columns = data["inputs"], data["inputs"].columns.tolist()
+    read = lambda name: pd.read_csv(output / name, dtype={"group": str, "element": str})
+    results, explore, nulls = read("results.csv"), read("exploratory.csv"), read("chance_test.csv")
+    nulls = nulls.assign(method=nulls["method"] if "method" in nulls.columns else "hours")
+    nulls, added = nulls.loc[nulls.method.ne("weeks")], []
+    week_columns = ["week_shuffles", "week_null_mean", "week_null_p95", "p_week"]
+    for frame, target in ((results, "group"), (explore, "element")):
+        for column in week_columns:
+            frame[column] = np.nan
+        for i in np.flatnonzero((frame.model.eq("random forest") & frame.features.eq("B")).to_numpy()):
+            row = frame.iloc[i]
+            if row.group not in data["members"] or not np.isfinite(row.roc_auc):
+                continue
+            start = time.perf_counter()
+            if target == "group":
+                element, y, ram = "", data["market"][row.group], group_ram_columns(row.group, data["members"][row.group])
+            else:
+                element = row.element
+                y, ram = element_labels(data["hourly"], row.group, element, inputs.index), [f"ram_ratio_{element}"]
+            null, p, _ = week_chance_test(inputs, y, group_cut(data, row.group), feature_sets(columns, ram)["B"], row.roc_auc, shuffles)
+            finite = null[np.isfinite(null)]
+            values = [len(null), finite.mean(), np.percentile(finite, 95), p] if len(finite) else [len(null), np.nan, np.nan, np.nan]
+            for column, value in zip(week_columns, values):
+                frame.loc[frame.index[i], column] = value
+            added.append(pd.DataFrame({"target": target, "group": row.group, "element": element, "shuffle": range(len(null)),
+                                       "roc_auc": null, "method": "weeks"}))
+            print(f"week shuffles, {target} {row.group}: forest B {row.roc_auc:.3f}, p {p:.3f} ({time.perf_counter() - start:.0f} s)", flush=True)
+    judge(results).to_csv(output / "results.csv", index=False)
+    judge(explore).to_csv(output / "exploratory.csv", index=False)
+    pd.concat([nulls] + added, ignore_index=True).to_csv(output / "chance_test.csv", index=False)
 
 
 def run_all(data, shuffles, output):
@@ -367,7 +435,8 @@ def run_all(data, shuffles, output):
         rows, null, importance = run_target(inputs, data["market"][group], group_cut(data, group),
                                             feature_sets(columns, group_ram_columns(group, members)), shuffles=shuffles)
         results += [{"group": group, **row} for row in rows]
-        nulls.append(pd.DataFrame({"target": "group", "group": group, "element": "", "shuffle": range(len(null)), "roc_auc": null}))
+        nulls.append(pd.DataFrame({"target": "group", "group": group, "element": "", "shuffle": range(len(null)), "roc_auc": null,
+                                   "method": "hours"}))
         importances.append(importance.assign(group=group))
         print(f"group {group}: forest B {rows[-1]['roc_auc']:.3f}, p {rows[-1]['p_value']:.3f} ({time.perf_counter() - start:.0f} s)", flush=True)
     # Save the group results before the exploratory part, so a failure there loses nothing.
@@ -385,7 +454,8 @@ def run_all(data, shuffles, output):
         rows, null, _ = run_target(inputs, element_labels(data["hourly"], group, element, inputs.index), cut,
                                    feature_sets(columns, [f"ram_ratio_{element}"]), EXPLORE_MODELS, shuffles, importance=False)
         explore += [{"group": group, "element": element, "element_share_y1": share, **row} for row in rows]
-        nulls.append(pd.DataFrame({"target": "element", "group": group, "element": element, "shuffle": range(len(null)), "roc_auc": null}))
+        nulls.append(pd.DataFrame({"target": "element", "group": group, "element": element, "shuffle": range(len(null)), "roc_auc": null,
+                                   "method": "hours"}))
         print(f"exploratory group {group} ({element}): forest B {rows[-1]['roc_auc']:.3f} ({time.perf_counter() - start:.0f} s)", flush=True)
     judge(pd.DataFrame(explore)).to_csv(output / "exploratory.csv", index=False)
     pd.concat(nulls, ignore_index=True).to_csv(output / "chance_test.csv", index=False)
@@ -479,8 +549,9 @@ def plot_importance(importance, path):
 README = """# Predicting expensive congestion events (step 7, version 2)
 
 Run from the project folder: `.\\.venv\\Scripts\\python.exe mothods\\predict\\predict.py` (about two hours, mostly the
-chance test). Add `--readme-only` to rebuild this file and the figures from the saved CSVs. This file is generated by the
-script. **Logistic regression and the random forest are out-of-class methods.** The first run's outputs are in `v1/`.
+chance test). Add `--week-test` to add the stricter week-shuffle chance test to the saved results (about two more hours),
+or `--readme-only` to rebuild this file and the figures from the saved CSVs. This file is generated by the script.
+**Logistic regression and the random forest are out-of-class methods.** The first run's outputs are in `v1/`.
 
 ## What changed from v1, and why
 
@@ -502,7 +573,7 @@ script. **Logistic regression and the random forest are out-of-class methods.** 
 7. **Exploratory diagnostic.** In v1, every group judged predictable was a single element. Forest B is now also fitted on
    each multi-element group's most frequent firing element alone, to test whether grouping is what hurts.
 8. **RAM timing spot check** against the final flow-based domain that JAO publishes before the auction.
-
+{week_item}
 ## Verdict rules (set before the numbers)
 
 Verdicts use the random forest with features B, compared with the month-only baseline for the same group and hours.
@@ -545,7 +616,7 @@ Benjamini–Hochberg value across the {n_groups} groups. Full numbers, including
 shuffled forest's score is in `chance_test.csv`. Figure: `roc_auc.png`.
 
 {verdict_summary}
-
+{week_section}
 ## v1 and v2 side by side
 
 | Group | Hours used, y1 / y2: v1 → v2 | Year 2 events: v1 → v2 | v1 forest B (day interval) | v2 forest B (week interval) | v2 month | v1 verdict | v2 verdict |
@@ -574,8 +645,8 @@ which its most frequent firing element fires. The element is chosen on year 1 tr
 element's RAM ratio; hours, cut hours, the chance test and the verdict rules are the same as for the group, with the
 Benjamini–Hochberg correction across these {n_explore} tests.
 
-| Group | Element | Fires in this share of the group's year 1 events | Year 2 events | Month | Element forest B | p | q | Exploratory verdict | Group forest B |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Group | Element | Fires in this share of the group's year 1 events | Year 2 events | Month | Element forest B | p | q | Exploratory verdict | Week shuffles: p / q, verdict | Group forest B |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 {explore}
 
 {explore_note}
@@ -595,7 +666,7 @@ Benjamini–Hochberg correction across these {n_explore} tests.
 - Logistic regression uses scikit-learn's default regularisation (C = 1). The hour and weekday columns have no reference
   category; the penalty keeps the fit well defined.
 - The chance test shuffles single hours of the year 1 labels, as in v1. That keeps the event rate but not the episodes in
-  the training labels. A shuffle that kept whole weeks together would be stricter.
+  the training labels. {week_assumption}
 - The shuffled forests have {null_trees} trees and the real one 500. With so many trees the score barely depends on the
   count.
 - The p-value is the plain share asked for, with no +1, so with {shuffles} shuffles p = 0 means p < {p_floor}.
@@ -641,7 +712,58 @@ def ram_timing_text(path):
     return "\n".join(lines + ["", check.conclusion.iloc[0]])
 
 
+WEEK_SECTION = """
+## Stricter chance test: shuffling whole weeks
+
+*Added after the first v2 results, as a robustness check. The verdicts above keep the hour-shuffle test, which was the rule
+set before the numbers.* Shuffling single hours scatters year 1's multi-day episodes, so the shuffled forests train on
+scattered events. Here year 1 is cut into its {blocks} seven-day blocks, counted from its first hour (Wednesday
+30 October 2024, 00:00 UTC), and whole blocks swap places, {shuffles} times per group with {null_trees}-tree forests.
+Episodes inside a week stay together, and so do the hour of day and the weekday (in UTC, so a block moved across a
+daylight-saving change shifts local time by an hour). A shuffled forest can therefore still learn the calendar pattern
+and the clumping, and the real forest has to beat that. Labels move with their week, capacity-cut hours
+included, and the forests then train on the group's usual training hours. p, q and the verdict rules are as above.
+
+| Group | Forest B | Hour shuffles: mean (95th pct) | Hour shuffles: p / q | Week shuffles: mean (95th pct) | Week shuffles: p / q | Verdict, hour shuffles | Verdict, week shuffles |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+{rows}
+
+{summary}
+"""
+
+
+def pq(p, q):
+    return "–" if not np.isfinite(p) else f"{p:.3f} / {q:.3f}"
+
+
+def week_texts(results, explore, nulls):
+    """The README pieces for the week-shuffle test, or the placeholders when it hasn't been run."""
+    forests = results.loc[results.model.eq("random forest") & results.features.eq("B")]
+    if "p_week" not in results.columns or not results.p_week.notna().any():
+        return {"week_item": "", "week_section": "", "check": [],
+                "week_assumption": "A shuffle that kept whole weeks together would be stricter (`--week-test`)."}
+    rows = [f"| {row.group} | {cell(row)} | {row.null_mean:.2f} ({row.null_p95:.2f}) | {pq(row.p_value, row.q_value)} | "
+            f"{row.week_null_mean:.2f} ({row.week_null_p95:.2f}) | {pq(row.p_week, row.q_week)} | {verdict_text(row)} | {row.verdict_week} |"
+            for row in forests.itertuples()]
+    changes = [f"group {row.group} ({row.verdict} → {row.verdict_week})" for row in forests.itertuples() if row.verdict_week != row.verdict]
+    summary = (f"**The week shuffles change the verdict for {len(changes)} of {len(forests)} groups:** {'; '.join(changes)}." if changes
+               else "**The week shuffles change no verdict.**")
+    hours = (pd.Timestamp(YEARS["y1"][1]) - pd.Timestamp(YEARS["y1"][0])) // pd.Timedelta(hours=1)
+    weekly = nulls.loc[nulls.method.eq("weeks") & nulls.target.eq("group")]
+    p95 = weekly.groupby("group").roc_auc.agg(lambda values: np.nanpercentile(values, 95))
+    return {"week_item": ("9. **Stricter chance test, added after the first v2 results:** whole weeks of the year 1 labels are "
+                          "shuffled instead of single hours (section below). The verdicts keep the hour-shuffle test, which was "
+                          "the rule set before the numbers.\n"),
+            "week_section": WEEK_SECTION.format(blocks=hours // WEEK, shuffles=int(forests.week_shuffles.max()), null_trees=NULL_TREES,
+                                                rows="\n".join(rows), summary=summary),
+            "week_assumption": "The stricter week-shuffle test (section above) keeps them.",
+            "check": [f"- Week-shuffled year 1 labels, {int(forests.week_shuffles.max())} per group: year 2 ROC-AUC averages "
+                      f"{weekly.roc_auc.mean():.2f} across groups, with group 95th percentiles from {p95.min():.2f} to {p95.max():.2f}."]}
+
+
 def write_readme(results, explore, cuts, importance, nulls, v1, v1_cuts, notes, path, ram_check=HERE / "ram_spot_check.csv"):
+    nulls = nulls.assign(method=nulls["method"] if "method" in nulls.columns else "hours")
+    week = week_texts(results, explore, nulls)
     lines, drivers, versions = [], [], []
     month = results.loc[results.model.eq("month")].set_index("group")
     v1_by = {(row.group, row.model, row.features): row for row in v1.itertuples()}
@@ -689,8 +811,11 @@ def write_readme(results, explore, cuts, importance, nulls, v1, v1_cuts, notes, 
         by = {(row.model, row.features): row for row in part.itertuples()}
         forest, group_forest = by[("random forest", "B")], forests.set_index("group").loc[group]
         pval, qval = ("–", "–") if np.isnan(forest.p_value) else (f"{forest.p_value:.3f}", f"{forest.q_value:.3f}")
+        p_week = getattr(forest, "p_week", np.nan)
+        week_cell = "not run" if "p_week" not in explore.columns else "–" if not np.isfinite(p_week) else \
+            f"{pq(p_week, forest.q_week)}, {forest.verdict_week}"
         explore_lines.append(f"| {group} | `{forest.element}` | {forest.element_share_y1:.0%} | {forest.y2_events:,} | {cell(by[('month', 'calendar month')])} | "
-                             f"{cell(forest)} | {pval} | {qval} | {verdict_text(forest)} | {cell(group_forest)} |")
+                             f"{cell(forest)} | {pval} | {qval} | {verdict_text(forest)} | {week_cell} | {cell(group_forest)} |")
     element_forests = explore.loc[explore.model.eq("random forest")].set_index("group")
     better = [group for group in element_forests.index if element_forests.roc_low[group] > forests.set_index("group").roc_high[group]]
     explore_note = (f"The element's interval lies wholly above the group's for {groups_text(better)}." if better else
@@ -698,7 +823,7 @@ def write_readme(results, explore, cuts, importance, nulls, v1, v1_cuts, notes, 
         " The element and group targets differ in event count, so compare them with care."
     v1_max = (v1_cuts.cut_hours / v1_cuts.hours).max()
     shuffles = int(forests.shuffles.max())
-    group_nulls = nulls.loc[nulls.target.eq("group")]
+    group_nulls = nulls.loc[nulls.target.eq("group") & nulls.method.eq("hours")]
     sanity = group_nulls.groupby("group").roc_auc.agg(["mean", lambda values: np.nanpercentile(values, 95)])
     sanity_line = (f"- Shuffled year 1 labels, {shuffles} per group: year 2 ROC-AUC averages {group_nulls.roc_auc.mean():.2f} across groups; "
                    f"group means run from {sanity['mean'].min():.2f} to {sanity['mean'].max():.2f} and group 95th percentiles from "
@@ -710,7 +835,8 @@ def write_readme(results, explore, cuts, importance, nulls, v1, v1_cuts, notes, 
                          verdict_summary=verdict_summary, versions="\n".join(versions), drivers="\n".join(drivers), cuts=cut_lines,
                          cut_note=cut_note, n_explore=explore.group.nunique(), explore="\n".join(explore_lines), explore_note=explore_note,
                          ram_timing=ram_timing_text(ram_check), no_zero_ptdf=no_zero, p_floor=f"{1 / shuffles:.3f}",
-                         checks="\n".join(notes + [sanity_line]))
+                         week_item=week["week_item"], week_section=week["week_section"], week_assumption=week["week_assumption"],
+                         checks="\n".join(notes + [sanity_line] + week["check"]))
     Path(path).write_text(text, encoding="utf-8")
 
 
@@ -720,7 +846,10 @@ def main(argv=None):
     parser.add_argument("--shuffles", type=int, default=SHUFFLES)
     parser.add_argument("--output-dir", type=Path, default=HERE)
     parser.add_argument("--groups", help="comma-separated subset of groups, for a quick trial run with --output-dir")
+    parser.add_argument("--week-test", action="store_true", help="add the week-shuffle chance test to the saved results")
     args = parser.parse_args(argv)
+    if args.week_test and args.readme_only:
+        parser.error("choose --week-test or --readme-only")
     output = args.output_dir
     if args.groups and output.resolve() == HERE:
         parser.error("--groups is for trial runs; give a separate --output-dir")
@@ -728,7 +857,9 @@ def main(argv=None):
     data = load_inputs()
     if args.groups:
         data["members"] = {group: data["members"][group] for group in args.groups.split(",")}
-    if not args.readme_only:
+    if args.week_test:
+        run_week_test(data, args.shuffles, output)
+    elif not args.readme_only:
         run_all(data, args.shuffles, output)
     read = lambda name, base=output: pd.read_csv(base / name, dtype={"group": str, "element": str})
     results, explore, cuts, importance, nulls = (read(name) for name in
