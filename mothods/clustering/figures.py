@@ -32,7 +32,7 @@ def make_figures():
     colors = {cluster: plt.get_cmap("tab10")(i) for i, cluster in enumerate(ids)}
     plt.rcParams.update({"font.size": 11, "axes.spines.top": False, "axes.spines.right": False})
 
-    # Model selection, using the existing scores rather than fitting again.
+    # scores come from scores.csv, no refit
     selected = int(scores.loc[scores.davies_bouldin.idxmin(), "k"])
     fig, axes = plt.subplots(1, 2, figsize=(11, 4), layout="constrained")
     for ax, column, title in zip(axes, ["davies_bouldin", "silhouette"],
@@ -45,7 +45,7 @@ def make_figures():
     fig.suptitle("Choosing the number of congestion clusters", fontsize=15)
     save(fig, "cluster_scores.png")
 
-    # Two-dimensional projection for visualization; clustering used all features.
+    # 2D projection for plotting only; k-means used all features
     pca = PCA(n_components=2, svd_solver="randomized", random_state=42)
     with threadpool_limits(limits=4):
         points = pca.fit_transform(patterns)
@@ -61,7 +61,7 @@ def make_figures():
     fig.suptitle("K-means fitted on all binding features; PCA is for display only", fontsize=10)
     save(fig, "cluster_projection.png")
 
-    # Occurrence across the complete project window, with monthly proportions.
+    # cluster occurrence over time, monthly shares
     fig, axes = plt.subplots(2, 1, figsize=(13, 8), layout="constrained")
     for cluster in ids:
         group = clusters.loc[clusters.cluster.eq(cluster)]
@@ -84,7 +84,7 @@ def make_figures():
     axes[1].grid(axis="y", alpha=.2)
     save(fig, "cluster_timeline.png")
 
-    # Elements with the largest difference in binding frequency between clusters.
+    # elements that differ most between clusters
     profiles = patterns.groupby(clusters.cluster).mean()
     difference = profiles.max() - profiles.min()
     elements = difference.nlargest(12).index

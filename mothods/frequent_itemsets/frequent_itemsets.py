@@ -52,7 +52,7 @@ def apriori(matrix, duration, min_support=MIN_SUPPORT, max_size=MAX_SIZE):
             for left, right in combinations(group, 2):
                 candidate = left + (right[-1],)
                 if not all(subset in level for subset in combinations(candidate, size-1)):
-                    continue  # An infrequent subset rules out this candidate.
+                    continue  # infrequent subset, prune
                 considered += 1
                 mask = level[left] & level[right]
                 units = count(mask)

@@ -10,7 +10,7 @@ DATA = ROOT / "data"
 OUTPUT = DATA / "processed"
 START = pd.Timestamp("2024-10-30", tz="UTC")
 END = pd.Timestamp("2026-10-01", tz="UTC")  # exclusive
-BINDING_THRESHOLD = 1e-6  # Ignore numerical shadow-price noise in physical binding only.
+BINDING_THRESHOLD = 1e-6  # noise cutoff, physical binding only
 ZONES = ["DK1", "DK2", "FI", "NO1", "NO2", "NO3", "NO4", "NO5", "SE1", "SE2", "SE3", "SE4"]
 JAO_COLUMNS = [
     "timestamp", "shadowPrice", "element_id", "cneName", "tso",
@@ -52,7 +52,7 @@ def prepare_entsoe(data, output):
         generation = hourly(read_entsoe(data / "entsoe/wind_solar" / f"{zone}.parquet"), hours)
         for kind in ["wind", "solar"]:
             columns = [c for c in generation if kind in str(c).lower() and "consumption" not in str(c).lower()]
-            # Unreported generation types are unknown, rather than assumed zero.
+            # unreported type stays NaN, not 0
             environment[f"{kind}_{zone}"] = (
                 generation[columns].sum(axis=1, min_count=len(columns)) if columns else pd.Series(index=hours, dtype=float)
             )
@@ -94,7 +94,7 @@ def build_binding_matrix(jao, timeline, threshold=BINDING_THRESHOLD):
 
 
 def daily_coverage(intervals):
-    """Summarize every observed interval, including zero-binding intervals."""
+    """One row per interval, zero-binding ones included."""
     daily = intervals.reset_index()
     dates = daily.timestamp.dt.strftime("%Y-%m-%d").rename("source_date")
     return daily.groupby(dates).agg(
@@ -106,7 +106,7 @@ def daily_coverage(intervals):
 
 
 def prepare_jao(data, output):
-    # Daily files only: the nested _hourly folder contains duplicate downloads.
+    # daily files only, _hourly has duplicates
     files = sorted(p for p in (data / "jao/shadow_price").glob("*.parquet")
                    if START.strftime("%Y%m%d") <= p.name[:8] < END.strftime("%Y%m%d"))
     if not files:
@@ -117,7 +117,7 @@ def prepare_jao(data, output):
         keep = ["id", "dateTimeUtc", "mrId", "cnecName", "cnecType", "tso", "cneName", "cneEic",
                 "substationFrom", "substationTo", "contName", "shadowPrice"]
         df = df[keep + [f"ptdf_{zone}" for zone in ZONES]].drop_duplicates()
-        # UTC was checked against ENTSO-E by reconstructing prices across seasons.
+        # UTC checked against ENTSO-E prices
         df = df.rename(columns={"dateTimeUtc": "timestamp"})
         df["timestamp"] = pd.to_datetime(df.timestamp, utc=True, errors="raise")
         df = df.loc[df.timestamp.ge(START) & df.timestamp.lt(END)]
@@ -127,7 +127,7 @@ def prepare_jao(data, output):
         stats = df.groupby("timestamp").size().rename("rows").to_frame()
         stats["missing_shadow_prices"] = df.shadowPrice.isna().groupby(df.timestamp).sum()
         intervals.append(stats)
-        # Allocation constraints and negative shadow prices are needed for price reconstruction.
+        # keep allocation rows and negatives, price reconstruction needs them
         frames.append(df.loc[df.shadowPrice.notna() & df.shadowPrice.ne(0)])
         if i % 50 == 0 or i == len(files):
             print(f"JAO: {i}/{len(files)} daily files", flush=True)
@@ -136,7 +136,7 @@ def prepare_jao(data, output):
     if timeline.index.duplicated().any():
         raise ValueError("Daily JAO files overlap; resolve duplicate intervals first")
     jao = pd.concat(frames, ignore_index=True)
-    # Official Nordic RCC archive: pseudonym -> original. Check that inversion is unambiguous.
+    # RCC archive, pseudonym -> original; must invert uniquely
     with ZipFile(data / "jao/declassification.zip") as archive:
         with archive.open("All_keys_05_2026.csv") as file:
             mapping = pd.read_csv(file, usecols=["PseudoKeyValue", "OriginalValue"]).dropna().drop_duplicates()
