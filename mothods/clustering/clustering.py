@@ -38,7 +38,7 @@ def main():
     if not matrix.dtypes.eq(bool).all():
         raise ValueError("Expected True/False binding columns")
     patterns = hourly_patterns(matrix, intervals.duration_hours)
-    # All features share the same 0–1 scale. No standardization that would amplify rare elements.
+    # features already 0-1; no scaling, so rare elements aren't blown up
     counts = patterns.sum(axis=1)
     patterns = patterns.loc[:, patterns.nunique().gt(1)]
     if patterns.isna().any().any():
@@ -55,7 +55,7 @@ def main():
             if best is None or db < best[0]:
                 best = (db, labels)
 
-    # Number clusters from lowest to highest average binding count for readability.
+    # relabel clusters by mean binding count
     labels = pd.Series(best[1], index=patterns.index)
     order = counts.groupby(labels).mean().sort_values().index
     labels = labels.map({old: new for new, old in enumerate(order, 1)})

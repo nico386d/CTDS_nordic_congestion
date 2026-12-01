@@ -63,6 +63,56 @@ view the included clustering results and run tests without raw inputs.
 Clustering and figures use the processed CSVs downloaded through Git LFS;
 reprocessing requires the raw input files listed above.
 
+## How to run `extract_ram.py`
+
+`extract_ram.py` adds capacity data for the Anticipate phase. It needs the raw JAO files, so run it on a machine that has
+them. You need:
+
+- the daily raw JAO files, the same ones `main.py` reads: `.parquet`, or `.csv` if the folder has no parquet files
+- `declassification.zip`. Element names cannot match without it, and the script stops at once if it is missing. In
+  the raw downloads, SVK and Statnett names are pseudonyms for most of the period
+- `processed/binding_matrix.csv`, `processed/intervals.csv` and `processed/jao.csv` (run `git lfs pull` if they are
+  pointer files)
+
+From the repository root, with the virtual environment set up as in the root README:
+
+```powershell
+.\.venv\Scripts\python.exe extract_ram.py
+```
+
+By default it reads `data/jao/shadow_price` and `data/jao/declassification.zip`. The raw files can stay outside the
+repository:
+
+| Option | Meaning |
+| --- | --- |
+| `--raw-dir PATH` | Folder with the daily raw JAO files |
+| `--keys PATH` | The declassification archive |
+| `--output-dir PATH` | Where the three CSVs go (default `data/processed`) |
+| `--report PATH` | Where the report goes (default `scratch/extract_ram_report.md`) |
+| `--days YYYYMMDD ...` | Read only these daily files, for a trial run. Send its output somewhere other than `data/processed` |
+
+A trial run on three days, writing outside the repository:
+
+```powershell
+.\.venv\Scripts\python.exe extract_ram.py --raw-dir "D:\raw\jao\shadow_price" --keys "D:\raw\jao\declassification.zip" `
+    --output-dir "D:\ram_trial" --report "D:\ram_trial\report.md" --days 20250114 20250925 20260220
+```
+
+It reads one daily file at a time and loads only the columns it needs. It writes:
+
+| File | Contents |
+| --- | --- |
+| `processed/ram.csv` | One row per interval (same index as `intervals.csv`), one column per `binding_matrix.csv` element. Each value is the lowest RAM across that element's physical CNEC rows, binding or not. Blank means no RAM was published |
+| `processed/fmax.csv` | The same layout for an Fmax-like column, if the raw files have one: a column with `fmax` in its name, otherwise `maxFlow` |
+| `processed/jao_extra.csv` | One row for every row kept in `jao.csv`, in the same order: `timestamp`, `id`, `mrId`, every `ptdf_` column outside the 12 zones, and `flowFb`. `jao.csv` has no `id`, so join on `timestamp` and `mrId` or by row position |
+| `scratch/extract_ram_report.md` | Raw column names, coverage checks (including the share of binding element-intervals that found a RAM value, which shows whether names resolved), the flowFb/RAM medians, SwePol RAM in the two outage windows against the rest of the period, and output sizes |
+
+**`flowFb` is for step 8 only and must never be a model input.** It is the expected flow from the auction result, so
+using it to predict that auction would be leakage. RAM is published before the auction and can be used as a predictor.
+
+Re-running replaces these files. The CSVs fall under the existing Git LFS rule for `processed/*.csv`. `test_extract_ram.py`
+checks the whole path on small synthetic files, including that element names match what `main.py` produces.
+
 ## Outputs
 
 `main.py` creates `processed/` and its six CSV tables. These are shared using

@@ -12,6 +12,7 @@ __pycache__/
 !/data/processed/
 /data/processed/*
 !/data/processed/*.csv
+!/data/processed/README.md
 
 # Credentials and local logs
 .env
@@ -24,3 +25,6 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local notes, kept out of GitHub
+report_notes.md
