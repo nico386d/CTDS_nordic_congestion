@@ -1,9 +1,11 @@
-"""Chance test for co-binding pairs (Bonferroni's principle): how many frequent pairs would independent constraints give?
+"""Chance test for pairs of constraints that bind together (Bonferroni's principle): how many frequent pairs would
+independent constraints give?
 
-Every constraint's binding series is shifted in time by its own random offset inside each calendar month and the pair
-counts are redone. That keeps each constraint's frequency, its runs and its seasonal level, and breaks the alignment between
-constraints. A pair "beats the null" if its joint count is higher than in every shifted copy (p <= 1/(reps+1)).
-Run from the project: python mothods/frequent_itemsets/pair_null.py
+Each constraint's binding series is shifted in time by its own random offset inside every calendar month, and the pair
+counts are made again. A shift keeps how often a constraint binds, how long its runs are and its seasonal level, but breaks
+the alignment between constraints. A pair "beats the null" if its joint count is higher than in all shifted copies
+(p <= 1/(reps+1)).
+Run from the project root: python mothods/frequent_itemsets/pair_null.py
 """
 from pathlib import Path
 import sys
@@ -23,17 +25,15 @@ SEED = 42
 
 
 def pair_null_table(matrix, duration, reps=REPS, min_support=MIN_SUPPORT, min_days=MIN_SHIFT_DAYS, seed=SEED):
-    """One row per frequent pair with its time-weighted support, lift and empirical p-value against the shifted copies."""
+    """One row per frequent pair: support, lift, mean support in the shifted copies and the empirical p-value."""
     counts, total, _ = apriori(matrix, duration, min_support, max_size=2)
     grid = grid_index(duration)
     X = matrix.to_numpy()[grid].astype(np.float32)
     n = len(grid)
-    if n != total:
-        raise ValueError("Grid rows must equal the Apriori denominator")
     pairs = [key for key in counts if len(key) == 2]
     left, right = (np.array([key[i] for key in pairs], dtype=int) for i in (0, 1))
-    real = (X.T @ X)[left, right]
-    if not np.array_equal(real, [counts[key] for key in pairs]):
+    real = (X.T @ X)[left, right]  # joint counts of every pair, in quarter-hours
+    if n != total or not np.array_equal(real, [counts[key] for key in pairs]):
         raise ValueError("Pair counts differ from Apriori")
     blocks = month_blocks(matrix.index, grid)
     rng = np.random.default_rng(seed)
@@ -55,7 +55,7 @@ def pair_null_table(matrix, duration, reps=REPS, min_support=MIN_SUPPORT, min_da
 
 
 def summary(table, reps=REPS):
-    """Pairs that beat the null against the number chance alone would let through (pairs / (reps+1))."""
+    """For all pairs, pairs with lift >= 2 and lift >= 5: how many beat the null, and how many chance would let through."""
     rows = []
     for label, chosen in [("frequent pairs", table), ("lift >= 2", table[table.lift.ge(2)]), ("lift >= 5", table[table.lift.ge(5)])]:
         rows.append({"pairs": label, "count": len(chosen), "beat_null": int(chosen.beats_null.sum()),

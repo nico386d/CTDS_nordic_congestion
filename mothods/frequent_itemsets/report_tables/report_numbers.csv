@@ -1,0 +1,39 @@
+number,value,used_in,source
+market intervals,43110,"Sec. 2/3, C.1",data/processed/intervals.csv
+observed hours,16824.0,C.1,data/processed/intervals.csv (sum of duration_hours)
+quarter-hour baskets,67296.0,C.1,observed hours x 4
+constraints (items),283,"Sec. 4, C.1",apriori_counts.csv
+zone states,24,"Sec. 4, C.1",2 x number of zones in prices.csv
+minimum support in hours,84.12,C.1,0.005 x observed hours
+max share of own binding time with no other constraint (107 frequent),0.0201388888888888,Table 1 / Sec. 4.1.1,"alone_share.csv, itemsets.csv, pair_null_summary.csv"
+commonest constraint,Energinet AREA EAST_SVK TIES IMP MW,Table 1 / Sec. 4.1.1,"alone_share.csv, itemsets.csv, pair_null_summary.csv"
+its binding share of time,0.5417112458392772,Table 1 / Sec. 4.1.1,"alone_share.csv, itemsets.csv, pair_null_summary.csv"
+its frequent pairs,70,Table 1 / Sec. 4.1.1,"alone_share.csv, itemsets.csv, pair_null_summary.csv"
+median lift of its pairs,1.0873584477797817,Table 1 / Sec. 4.1.1,"alone_share.csv, itemsets.csv, pair_null_summary.csv"
+pairs with lift >= 2 beating all copies,33,Table 1 / Sec. 4.1.1,"alone_share.csv, itemsets.csv, pair_null_summary.csv"
+pairs with lift >= 2,138,Table 1 / Sec. 4.1.1,"alone_share.csv, itemsets.csv, pair_null_summary.csv"
+chance bound (pairs / 201),0.6865671641791045,Table 1 / Sec. 4.1.1,"alone_share.csv, itemsets.csv, pair_null_summary.csv"
+candidates,1080.0,"Table 2, 5, 7, Sec. 4.1.2",zone_state_summary.csv
+kept,105.0,"Table 2, 5, 7, Sec. 4.1.2",zone_state_summary.csv
+beats_null,89.0,"Table 2, 5, 7, Sec. 4.1.2",zone_state_summary.csv
+null_mean_kept,17.335,"Table 2, 5, 7, Sec. 4.1.2",zone_state_summary.csv
+null_sd_kept,8.330232589790036,"Table 2, 5, 7, Sec. 4.1.2",zone_state_summary.csv
+null_max_kept,49.0,"Table 2, 5, 7, Sec. 4.1.2",zone_state_summary.csv
+expected_by_chance_at_p,5.373134328358209,"Table 2, 5, 7, Sec. 4.1.2",zone_state_summary.csv
+distinct_constraints_beating_null,32.0,"Table 2, 5, 7, Sec. 4.1.2",zone_state_summary.csv
+sign_agrees_beating_null,63.0,"Table 2, 5, 7, Sec. 4.1.2",zone_state_summary.csv
+beating_null_with_large_effect,53.0,"Table 2, 5, 7, Sec. 4.1.2",zone_state_summary.csv
+sign_agrees_with_large_effect,49.0,"Table 2, 5, 7, Sec. 4.1.2",zone_state_summary.csv
+null_mean_kept_min_shift_7_days,16.84,"Table 2, 5, 7, Sec. 4.1.2",zone_state_summary.csv
+null_mean_kept_min_shift_90_days,18.54,"Table 2, 5, 7, Sec. 4.1.2",zone_state_summary.csv
+"null copies, fewest rules kept",1,Table 5,zone_state_null_counts.csv
+frequent pairs: beat copies / chance bound,90 of 750 / 3.73,Table 5,pair_null_summary.csv
+lift >= 2: beat copies / chance bound,33 of 138 / 0.69,Table 5,pair_null_summary.csv
+lift >= 5: beat copies / chance bound,8 of 24 / 0.12,Table 5,pair_null_summary.csv
+constraints with support >= 1%,76,C.1,alone_share.csv
+"constraints in the 1,080 candidates",73,C.1,zone_state_rules.csv
+rules marked * (price effect has the opposite sign),26,Table 7 caption,zone_state_rules.csv
+"SVK Line 175 -> SE3 high, support_pct",8.25606276747503,Sec. 4.1.2,zone_state_rules.csv
+"SVK Line 175 -> SE3 high, confidence",0.7177367265211213,Sec. 4.1.2,zone_state_rules.csv
+"SVK Line 175 -> SE3 high, lift",3.5884703378874723,Sec. 4.1.2,zone_state_rules.csv
+"SVK Line 175 -> SE3 high, effect_eur_mwh",25.786924265360305,Sec. 4.1.2,zone_state_rules.csv

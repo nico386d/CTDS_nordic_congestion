@@ -1,8 +1,9 @@
-"""How the results change with the support cutoff: sets, pairs and constraint -> zone-state rules at several minimum supports.
+"""How the results change with the minimum support: frequent sets, pairs and constraint -> zone-state rules at four cutoffs.
 
-For each cutoff s: sets and pairs need support >= s; a rule needs support(c, s) >= s and support(c) >= 2s (the 0.005 / 0.01 ratio of
-the main run); the time-shifted null of zone_state_rules.py is run once and mined at every cutoff.
-Run from the project: python mothods/frequent_itemsets/support_sensitivity.py
+For a cutoff s, sets and pairs need support >= s. A rule needs support >= s together with the zone state and support >= 2s for the
+constraint alone (the same 1:2 ratio as in the main run, 0.005 and 0.01). The shifted copies from zone_state_rules.py are made once
+and mined at every cutoff.
+Run from the project root: python mothods/frequent_itemsets/support_sensitivity.py
 """
 from pathlib import Path
 import sys
