@@ -71,7 +71,7 @@ def main():
                         "top_elements": "; ".join(f"{name} ({value:.0%})" for name, value in top.items())})
     pd.DataFrame(summary).to_csv(HERE / "summary.csv", index=False)
     print(f"Selected {len(summary)} clusters for {len(patterns):,} hours; results in {HERE}", flush=True)
-    from figures import make_figures
+    from figures import make_figures  # imported here: figures.py imports this module, so a top-level import would be circular
     make_figures()
 
 
