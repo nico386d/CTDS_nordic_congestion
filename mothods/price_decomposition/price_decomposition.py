@@ -44,7 +44,7 @@ def decompose(jao, prices, duration):
 
 
 def display_name(value):
-    # Repair common source-text encoding artifacts for plot labels only.
+    # fix garbled characters, labels only
     text = str(value).split("|", 1)[-1]
     for _ in range(2):
         for encoding in ["latin1", "cp1252"]:
@@ -61,7 +61,7 @@ def main():
     jao = pd.read_csv(DATA/"jao.csv", parse_dates=["timestamp"])
     prices = pd.read_csv(DATA/"prices.csv", index_col="timestamp", parse_dates=["timestamp"])
     duration = pd.read_csv(DATA/"intervals.csv", index_col="timestamp", parse_dates=["timestamp"]).duration_hours
-    # Every nonzero value is used, including allocation constraints and numerical residuals.
+    # all nonzero values, allocation rows and tiny ones included
     stats, residual, terms, attribution = decompose(jao, prices, duration)
     stats.to_csv(HERE/"validation.csv")
     attribution.to_csv(HERE/"attribution.csv", index=False)

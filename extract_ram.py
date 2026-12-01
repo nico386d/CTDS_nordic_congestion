@@ -25,7 +25,7 @@ REQUIRED = ["id", "dateTimeUtc", "mrId", "cnecName", "cnecType", "tso", "cneName
 TEXT_COLUMNS = {"id", "dateTimeUtc", "mrId", "cnecName", "cnecType", "tso", "cneName", "cneEic"}
 MEASURES = ["ram", "flowFb"]
 WINDOWS = {"22 Sep-3 Oct 2025": ("2025-09-22", "2025-10-04"), "13 Feb-29 Apr 2026": ("2026-02-13", "2026-04-30")}  # UTC, end exclusive
-RATIO_LIMIT, RATIO_STEP = 10., .001  # The flowFb/RAM medians come from a histogram, so memory stays low.
+RATIO_LIMIT, RATIO_STEP = 10., .001  # medians come from a histogram to keep memory low
 
 
 def daily_files(raw_dir, days=None):
@@ -208,7 +208,7 @@ def extract(raw_dir=RAW_DIR, keys=KEYS, processed=OUTPUT, output=OUTPUT, report_
         keep = frame.is_physical.to_numpy() & frame.element_id.isin(index_of).to_numpy()
         row, column = positions[keep], frame.element_id[keep].map(index_of).to_numpy(int)
         ram_values, flows = frame.ram[keep].to_numpy(float), frame.flowFb[keep].to_numpy(float)
-        np.fmin.at(ram, (row, column), ram_values)  # fmin ignores missing values, so an all-missing cell stays missing.
+        np.fmin.at(ram, (row, column), ram_values)  # fmin skips NaN, all-NaN cell stays NaN
         if fmax_column:
             np.fmin.at(fmax, (row, column), frame[fmax_column][keep].to_numpy(float))
 

@@ -1,13 +1,13 @@
-"""Helpers for chance tests on binding data: a 15-minute grid, time-weighted quantiles and circular time shifts."""
+"""Helpers for the chance tests: a 15-minute grid, time-weighted quantiles and circular time shifts."""
 import numpy as np
 
 QUARTERS_PER_DAY = 96
 
 
 def grid_index(duration):
-    """Row i of the 15-minute grid -> market interval it comes from. An hourly interval becomes 4 identical rows.
+    """For each row of a 15-minute grid, the index of the market interval it comes from (hourly intervals appear 4 times).
 
-    A plain average over the grid is then the time-weighted support, and a shift by k rows is an exact shift in time.
+    On this grid a plain average is the time-weighted support, and shifting by k rows shifts by k quarter-hours.
     """
     units = np.rint(np.asarray(duration, float)*4).astype(int)
     if not np.isin(units, [1, 4]).all():
@@ -27,16 +27,16 @@ def time_weighted_quantile(values, weights, q):
 
 
 def shift_whole_period(X, min_days, rng):
-    """Circular shift of all rows by one random offset of at least min_days from either end."""
+    """Circular shift of all rows by one random offset, at least min_days from either end."""
     low = min_days*QUARTERS_PER_DAY
     return np.roll(X, int(rng.integers(low, len(X)-low+1)), axis=0)
 
 
 def shift_within_month(X, blocks, min_days, rng, per_column=False):
-    """Circular shift inside each calendar month; the month's counts per column stay unchanged.
+    """Circular shift inside each calendar month, so every column keeps its monthly count.
 
-    With per_column every column gets its own offset, which breaks the alignment between columns. Offsets are at least
-    min_days, or a quarter of a short month.
+    With per_column each column gets its own offset, which breaks the alignment between columns. The offset is at least
+    min_days, or a quarter of the month if the month is shorter.
     """
     shifted = np.empty_like(X)
     for block in blocks:
@@ -52,5 +52,5 @@ def shift_within_month(X, blocks, min_days, rng, per_column=False):
 
 
 def empirical_p(exceed, reps):
-    """p-value of a statistic that reached its observed value in `exceed` of `reps` shifted copies (the observed one counts once)."""
+    """p-value when `exceed` of `reps` shifted copies reached the observed value (the observed value counts as one more copy)."""
     return (1 + np.asarray(exceed))/(1 + reps)

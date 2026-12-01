@@ -1,0 +1,33 @@
+constraint,support_pct,high,low,wrong_sign_rules
+SVK Line 175,11.5,"SE3 3.6, SE4 2.7",NO3 2.8,0
+Statnett S 420 Halden-Loviseholm (+1 more),10.0,"NO5 3.1, NO3 2.8, NO1 2.8","SE4 2.9, SE3 2.5",0
+Statnett 300KLABU-ORKDAL_T1,9.8,NO3 3.3,-,0
+SVK Fenno-Skan(SE3>FI),6.4,FI 2.9*,-,1
+Statnett SAUDA T3 P_T1,5.9,"NO3 3.4, NO5 3.1, NO4 3.1*","DK2 4.5, DK1 4.4",1
+Energinet C_KIN-LAG_ZX,5.0,-,DK1 2.8*,1
+Statnett 300FLESAKER-SYLLING_T2,3.7,"NO2 3.3, DK1 2.9, DK2 2.9","FI 3.2*, SE1 3.1*, SE2 2.9*",3
+SVK Line 145,3.1,NO4 2.7*,"SE4 2.8, DK2 2.6",1
+Statnett 300MARKA-NEDRE_ROSSAGA_T2,3.0,-,NO5 2.7*,1
+Statnett Hasle-Xnode_T2,3.0,-,"SE4 3.1, SE3 2.5",0
+Statnett S 420 Rjukan-Sylling (+3 more),2.9,-,SE4 2.8,0
+SVK Line 158,2.9,FI 2.8*,-,1
+SVK Line 267,2.5,-,NO3 3.4,0
+SVK Line 156,2.5,SE3 2.8,-,0
+SVK Line 5361,2.4,"SE1 3.7, SE2 3.5*, FI 2.8","NO2 3.7, NO1 2.7, DK1 2.6",1
+Energinet C_KAS-REV_2_1,2.2,-,NO3 2.5*,1
+Statnett HASLE T6 P_T1,2.2,"NO3 3.1, NO4 2.7*, NO5 2.6","DK2 3.9, DK1 3.6, SE4 3.5, SE3 2.7",1
+Energinet E_AND-BDR,2.1,"NO4 3.9*, SE1 3.2*, SE2 3.1*","DK1 4.6*, DK2 4.3",4
+Energinet AREA WEST_SN TIES EXP MW,2.1,NO3 3.4*,-,1
+Energinet E_STSV-VID_Z1,2.0,"FI 3.3, SE1 2.6, SE2 2.5","DK1 3.5, NO2 3.2*",1
+Energinet AREA WEST_SVK TIES EXP MW,1.9,-,DK1 2.5*,1
+Statnett S 420 Rjukan-Sylling (+4 more),1.8,"SE1 4.3, SE2 4.3, NO4 3.6, FI 3.1","NO2 4.8, DK1 4.1*, NO1 3.1*, DK2 2.8*",3
+SVK Line 2987,1.7,"SE4 3.7, SE3 2.7","NO1 3.4, NO3 3.3",0
+Statnett 300HOVE-SOGNDAL_T2,1.7,-,NO3 3.2,0
+SVK Nea(SE2>NO3),1.7,NO3 3.9,-,0
+SVK Line 162,1.6,SE4 3.1,"NO3 2.6, NO5 2.5*",1
+SVK Snitt_4(SE3>SE4),1.5,SE4 3.6,"SE2 2.9, FI 2.8, SE1 2.7",0
+SVK Line 1178,1.5,-,NO5 3.7*,1
+SVK Line 3167,1.4,SE3 3.1,NO4 3.1,0
+Statnett 300FLESAKER-HOF_T1,1.2,-,NO1 2.5,0
+SVK Line 249,1.1,"SE4 3.7, SE3 2.6","NO4 3.4, NO3 2.5",0
+Statnett 420MOSKOG-HOYANGER_T1,1.0,NO4 2.6*,SE4 3.0*,2
