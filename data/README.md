@@ -63,6 +63,23 @@ view the included clustering results and run tests without raw inputs.
 Clustering and figures use the processed CSVs downloaded through Git LFS;
 reprocessing requires the raw input files listed above.
 
+## Anticipate-phase inputs (`update_entsoe_jao.py`)
+
+`update_entsoe_jao.py` downloads the day-ahead forecasts and exports the JAO RAM records. Its outputs go to these paths:
+
+- `data/entsoe/load_forecast/{zone}.csv`: day-ahead total load forecast in MW.
+- `data/entsoe/wind_solar_forecast/{zone}.csv`: day-ahead solar, offshore wind and onshore wind forecasts in MW.
+- `data/jao/branch_ram.csv`: all JAO BRANCH records with RAM (MW) and shadow price, including non-binding rows.
+
+Each forecast folder holds one CSV for each of the 12 Nordic zones. The data cover 30 October 2024 to 30 September
+2026, and timestamps are UTC. Only the final zone CSVs are needed for analysis, not the `_chunks` download cache.
+
+**Gaps:** the forecasts mix hourly and 15-minute data. Swedish load is missing 24 hours, Swedish wind/solar 144 hours
+and Danish wind/solar 66 to 72 hours. Some wind/solar cells are blank, especially NO2 offshore wind. JAO RAM values
+are present, but many shadow-price and substation-name cells are blank. A blank shadow price is not a measured zero.
+
+These folders are ignored by Git, so copy the CSVs separately. `branch_ram.csv` is about 6.4 GiB.
+
 ## How to run `extract_ram.py`
 
 `extract_ram.py` adds capacity data for the Anticipate phase. It needs the raw JAO files, so run it on a machine that has
