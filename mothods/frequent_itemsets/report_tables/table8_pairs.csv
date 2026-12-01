@@ -1,0 +1,34 @@
+pair,support_pct,lift,chance_pct
+Energinet E_HESV-STR + SVK Line 139,0.51,11.4,0.25
+Energinet E_AND-BDR + Statnett SAUDA T3 P_T1,1.02,8.4,0.19
+Energinet T41 + SVK Line 267,1.13,7.5,0.85
+SVK Line 56 + SVK Fenno-Skan(SE3>FI),1.22,6.9,0.68
+Statnett HASLE T6 P_T1 + Statnett SAUDA T3 P_T1,0.82,6.3,0.22
+Statnett 300ROD-PORSGRUNN_T1 + SVK Line 267,0.58,6.0,0.27
+Statnett S 420 Rjukan-Sylling (+3 more) + SVK Line 145,0.52,5.7,0.18
+Energinet T41 + Statnett S 420 Rjukan-Sylling (+3 more),0.97,5.4,0.59
+Fingrid VJ: VJ4ET-AP4 1 400 + SVK Line 3162,0.86,4.9,0.43
+SVK Line 267 + SVK Snitt_1(SE1>SE2),0.72,4.3,0.37
+SVK Line 175 + SVK Line 267,1.22,4.3,0.56
+Energinet C_KAS-REV_2_1 + SVK Line 175,0.95,3.8,0.47
+SVK Line 267 + SVK Konti-Skan(SE3>DK1),1.73,3.6,1.15
+Statnett 300KLABU-ORKDAL_T1 + Statnett Hasle-Xnode_T2,1.04,3.5,0.47
+Fingrid FI_PTC_FI-SE1 + Statnett 300OVRE_VINSTRA-FABERG_T1,1.34,3.2,0.82
+Statnett 300OVRE_VINSTRA-FABERG_T1 + Statnett Hasle-Xnode_T2,0.97,3.1,0.49
+Statnett 300FLESAKER-HOF_T1 + SVK Konti-Skan(SE3>DK1),0.74,3.1,0.4
+Statnett 300KLABU-ORKDAL_T1 + Statnett SAUDA T3 P_T1,1.74,3.0,1.46
+Statnett 300OVRE_VINSTRA-FABERG_T1 + SVK Line 56,0.81,2.9,0.38
+Statnett Line 56 + SVK Line 162,0.58,2.9,0.2
+SVK Snitt_4(SE3>SE4) + SVK SwePol(SE4>PL),1.23,2.7,1.08
+Energinet AREA EAST_VET TIES EXP MW + Energinet AREA WEST_TTG TIES EXP MW,2.65,2.7,1.44
+Energinet AREA WEST_NL TIES EXP MW + Statnett 420MOSKOG-HOYANGER_T1,0.61,2.7,0.32
+SVK Line 175 + SVK Snitt_1(SE1>SE2),2.05,2.7,1.3
+Energinet E_AND-BDR + Statnett S 420 Halden-Loviseholm (+1 more),0.53,2.6,0.17
+Statnett S 420 Halden-Loviseholm (+1 more) + Statnett SAUDA T3 P_T1,1.48,2.5,0.57
+Fingrid FI_PTC_FI-SE1 + Statnett S 420 Hasle-Borgvik (+1 more),0.63,2.5,0.31
+Energinet AREA WEST_NL TIES EXP MW + Statnett Hasle-Xnode_T2,1.61,2.4,0.94
+Statnett 300BLAFALLI-MAURANGER_T2 + SVK Line 249,0.62,2.3,0.29
+Statnett 300KLABU-ORKDAL_T1 + SVK Ofoten(SE1>NO4),1.32,2.2,0.76
+Energinet AREA WEST_TTG TIES EXP MW + Statnett S 420 Rjukan-Sylling (+3 more),1.32,2.1,0.82
+Energinet AREA WEST_NL TIES EXP MW + Statnett 300AURA-ORKDAL_T2,1.28,2.0,0.83
+Statnett 300ROD-PORSGRUNN_T1 + SVK SwePol(SE4>PL),2.44,2.0,1.64
