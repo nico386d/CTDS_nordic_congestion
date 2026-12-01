@@ -1,4 +1,5 @@
-"""Binding counts at different shadow-price cutoffs. Run from the project: python mothods/frequent_itemsets/threshold_sensitivity.py"""
+"""How many constraints bind at different shadow-price cutoffs.
+Run from the project root: python mothods/frequent_itemsets/threshold_sensitivity.py"""
 from pathlib import Path
 import sys
 
@@ -19,7 +20,7 @@ def weighted_median(values, weights):
 
 
 def sensitivity_table(jao, duration, cutoffs=CUTOFFS):
-    """One row per cutoff. A physical element binds in an interval if |shadowPrice| > cutoff; empty intervals count."""
+    """One row per cutoff. A physical element binds in an interval if |shadowPrice| > cutoff. Intervals with no binding element count as 0."""
     physical = jao.loc[jao.is_physical]
     rows = []
     for cutoff in cutoffs:

@@ -1,0 +1,9 @@
+row,value
+max share of own binding time with no other constraint (107 frequent),0.0201388888888888
+commonest constraint,Energinet AREA EAST_SVK TIES IMP MW
+its binding share of time,0.5417112458392772
+its frequent pairs,70
+median lift of its pairs,1.0873584477797817
+pairs with lift >= 2 beating all copies,33
+pairs with lift >= 2,138
+chance bound (pairs / 201),0.6865671641791045
