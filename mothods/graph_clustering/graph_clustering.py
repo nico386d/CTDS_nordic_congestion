@@ -5,6 +5,7 @@ import sys
 
 import matplotlib
 matplotlib.use("Agg")
+from matplotlib.lines import Line2D
 import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
@@ -33,9 +34,10 @@ def main():
     if not graph.nodes:
         raise ValueError("No frequent elements; run frequent_itemsets.py first")
     checks, selected = [], None
+    has_edges = graph.number_of_edges() > 0
     for seed in [0, 1, 2, 42]:
-        partition = nx.community.louvain_communities(graph, weight="weight", seed=seed) if graph.number_of_edges() else [{n} for n in graph]
-        q = nx.community.modularity(graph, partition, weight="weight") if graph.number_of_edges() else 0.
+        partition = nx.community.louvain_communities(graph, weight="weight", seed=seed) if has_edges else [{n} for n in graph]
+        q = nx.community.modularity(graph, partition, weight="weight") if has_edges else 0.
         checks.append({"seed": seed, "communities": len(partition), "modularity": q, "selected": seed==42})
         if seed == 42:
             selected = partition
@@ -53,11 +55,10 @@ def main():
     for number, group in enumerate(communities, 1):
         names = sorted(group)
         tsos = sorted({n.split("|",1)[0] for n in names})
-        co_binding = matrix[names].all(axis=1)
         summary.append({"community": number, "elements": len(group), "tsos": "; ".join(tsos),
                         "cross_tso": len(tsos)>1, "isolated": len(group)==1 and graph.degree(names[0])==0,
                         "hours_any_binds": float(matrix[names].any(axis=1).mul(duration).sum()),
-                        "hours_all_bind": float(co_binding.mul(duration).sum())})
+                        "hours_all_bind": float(matrix[names].all(axis=1).mul(duration).sum())})
     summary = pd.DataFrame(summary)
     summary.to_csv(HERE / "communities.csv", index=False)
     colors = {i: plt.get_cmap("tab20")((i-1)%20) for i in range(1,len(communities)+1)}
@@ -78,7 +79,6 @@ def main():
                                 bbox={"facecolor":"white","alpha":.8,"edgecolor":"none","pad":1})
     ax.set_title(f"Louvain co-binding communities · {graph.number_of_nodes()} elements, {graph.number_of_edges()} edges\n"
                  f"Pair lift >= {MIN_LIFT:g}; {nx.number_of_isolates(graph)} isolates omitted; IDs in nodes.csv")
-    from matplotlib.lines import Line2D
     visible_groups = sorted({membership[n] for n in connected})
     ax.legend(handles=[Line2D([], [], marker="o", linestyle="", color=colors[i], label=f"Community {i}")
                        for i in visible_groups], loc="upper left", frameon=False, ncols=2, fontsize=9)
