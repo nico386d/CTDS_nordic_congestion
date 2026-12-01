@@ -49,7 +49,7 @@ Question: What creates Nordic zonal price spreads, and can it be seen coming?
 - Statistical tests: compare within the same month, use a circular-week shift (permutation) test, and apply a Benjamini–Hochberg correction across groups.
 
 ## Working style
-- Work on branch `anticipate`, created from `Frequent_item`. Commit with clear messages. Don't push unless asked.
+- Work on the current branch. Commit with clear messages. Don't push unless asked.
 - Don't modify existing methods or their outputs.
 - Environment: Windows, PowerShell.
 - Explain in plain language, flag assumptions, and end each task with a short summary of what changed and what the checks showed.
