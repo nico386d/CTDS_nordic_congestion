@@ -27,7 +27,8 @@ is not evidence of an independent functional bottleneck. Plot IDs map to full
 names in nodes.csv. Cross-TSO means the group spans operators, not a recovered
 physical border connection. These are market-inferred relationships.
 
-The current run has 107 frequent nodes, 138 edges, eight multi-element
-communities and 37 isolates, with modularity 0.638. Most communities never have
+The current run has 107 frequent nodes and 138 edges. Louvain gives 8 multi-element
+communities, with 15, 12, 11, 10, 9, 6, 4 and 3 members, plus 37 isolates (45 communities in all), with modularity
+0.638. All four seeds give the same count and modularity. Most communities never have
 every member binding at the same time; they are graph neighborhoods rather than
 one frequent itemset. Plot geometry is a force layout, not geographic position.

@@ -11,14 +11,16 @@ H = 1.1
 
 # (x, y, width, text, colour)
 boxes = [
-    (0.1, 3.0, 3.3, "Raw data\nJAO shadow prices, PTDFs\nENTSO-E prices, load, wind", GREY),
+    (0.1, 3.0, 3.3, "Raw data (JAO, ENTSO-E)\nshadow prices, PTDFs, RAM\nprices, load, wind, forecasts", GREY),
     (4.0, 3.0, 2.4, "main.py\nprocessed CSVs\n(data/processed)", BLUE),
     (7.0, 4.6, 3.4, "Price decomposition\nprice from PTDF x shadow price", BLUE),
     (7.0, 3.0, 3.4, "Apriori frequent itemsets\nconstraints that bind together", BLUE),
     (7.0, 1.4, 3.4, "K-means\nhourly binding regimes", BLUE),
     (11.0, 3.0, 2.6, "Louvain\ngroups of constraints", BLUE),
-    (14.2, 3.0, 3.2, "Answer key\nexpensive events per group", ORANGE),
-    (14.2, 1.2, 3.2, "Next: day-ahead inputs\nRAM, forecasts, calendar\nrandom forest", ORANGE),
+    (11.0, 1.4, 2.6, "Community prices\ngroup share of\nthe SE3-SE2 spread", BLUE),
+    (14.2, 4.6, 3.2, "Answer key (step 4)\nexpensive events per group", ORANGE),
+    (14.2, 3.0, 3.2, "Inputs (step 5)\nforecasts, RAM, reservoirs,\nhour and weekday", ORANGE),
+    (14.2, 1.4, 3.2, "Prediction (step 7)\nrandom forest, logistic\nand month-only baselines", ORANGE),
 ]
 
 fig, ax = plt.subplots(figsize=(16, 6))
@@ -40,9 +42,12 @@ arrow(3.5, mid, 3.95, mid)
 for y in (4.6, 3.0, 1.4):
     arrow(6.5, mid, 6.95, y + H / 2)
 arrow(10.5, mid, 10.95, mid)
-arrow(13.7, mid, 14.15, mid)
-arrow(15.8, 3.0, 15.8, 2.35)
-ax.text(9.0, 6.1, "Phase 1: explain", ha="center", fontsize=13, color=BLUE, weight="bold")
-ax.text(15.8, 6.1, "Phase 2: anticipate", ha="center", fontsize=13, color=ORANGE, weight="bold")
-ax.text(15.8, 5.0, "answer key done,\nmodel in progress", ha="center", va="center", fontsize=9.5, color="#555")
+arrow(12.3, 3.0, 12.3, 2.55)  # Louvain -> community prices
+arrow(13.7, mid, 14.15, 4.6 + H / 2)  # Louvain -> answer key
+arrow(15.8, 4.6, 15.8, 4.15)  # answer key -> inputs
+arrow(15.8, 3.0, 15.8, 2.55)  # inputs -> prediction
+ax.text(9.0, 6.2, "Phase 1: explain", ha="center", fontsize=13, color=BLUE, weight="bold")
+ax.text(15.8, 6.2, "Phase 2: anticipate", ha="center", fontsize=13, color=ORANGE, weight="bold")
+ax.text(15.8, 5.95, "steps 4, 5 and 7 done; step 7 frozen 24 Nov 2026", ha="center", va="center", fontsize=9.5,
+        color="#555")
 fig.savefig(OUT, dpi=130, bbox_inches="tight", facecolor="white")

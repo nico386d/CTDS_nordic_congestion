@@ -256,3 +256,10 @@ On all three days, every raw row was found in the final domain, RAM was equal, a
 - Rows per hour: inputs and labels cover the same 16,824 hours.
 - Hour-shuffled year 1 labels, 200 per group: year 2 ROC-AUC averages 0.50 across groups, with group 95th percentiles from 0.58 to 0.75.
 - Week-shuffled year 1 labels, 200 per group: year 2 ROC-AUC averages 0.55 across groups, with group 95th percentiles from 0.61 to 0.83.
+
+## Note added by hand (not generated; re-running the script removes it)
+
+The event counts in this file and in `results.csv` (`y1_events`, `y2_events`) leave out capacity-cut hours, so they are
+lower than the answer key's market event hours (`market_event_hours_y1`/`_y2` in `../answer_key/thresholds_y1.csv`) for
+groups with cut hours: group 1 year 2, 336 vs 345; group 3, 331 vs 336 (year 1) and 473 vs 516 (year 2); group 4 year 2,
+145 vs 168; group 6 year 1, 142 vs 150. All other counts are equal.

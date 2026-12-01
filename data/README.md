@@ -1,8 +1,8 @@
 # Local data inputs
 
-Raw downloads are excluded by `.gitignore`. The six `processed/*.csv` files are
-included via Git LFS, so clustering and figures can run after `git lfs pull`.
-To rerun preprocessing, keep this raw input layout beneath the repository's
+Raw downloads are excluded by `.gitignore` and are not needed to run the methods or the walkthrough notebook: the
+processed CSVs come with the repository through Git LFS (`git lfs pull`). They are listed in
+[processed/README.md](processed/README.md). To rerun preprocessing, keep this raw input layout beneath the repository's
 `data/` folder before running `python main.py`:
 
 ```text
@@ -58,10 +58,8 @@ permitted and produce missing values. Reservoir files contain one numeric stored
 energy series for Norway and Sweden; include the final weekly observation before
 2024-10-30 so the first analysis days can be aligned.
 
-This repository does not contain the downloader or credentials. A fresh clone can
-view the included clustering results and run tests without raw inputs.
-Clustering and figures use the processed CSVs downloaded through Git LFS;
-reprocessing requires the raw input files listed above.
+The repository has no downloader for these files and no credentials. `update_entsoe_jao.py` downloads only the
+forecasts and RAM records described in the next section.
 
 ## Anticipate-phase inputs (`update_entsoe_jao.py`)
 
@@ -132,7 +130,6 @@ checks the whole path on small synthetic files, including that element names mat
 
 ## Outputs
 
-`main.py` creates `processed/` and its six CSV tables. These are shared using
-Git LFS; local reruns replace their contents and may appear as Git changes.
-The root README explains their purpose and missing-value policies. Use the same
-source inputs and pinned dependencies when reproducing the example results.
+`main.py` writes six CSVs to `processed/`. Five are in the repository; `daily_coverage.csv` is not committed. Every
+processed file, with its producer and columns, is listed in [processed/README.md](processed/README.md). Reruns replace
+the files and show up as Git changes.

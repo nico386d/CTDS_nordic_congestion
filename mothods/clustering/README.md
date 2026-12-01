@@ -56,8 +56,12 @@ k-means. The profile heatmap shows the 12 elements with the largest difference
 in average binding fraction between clusters. Monthly percentages use observed
 hours; the first project month is partial.
 
-The binding matrix now excludes absolute shadow prices <= 1e-6 EUR/MWh. This
-corrects numerical artifacts that drove the original two-cluster result. The
-corrected run chooses k=7 within 2-8, with silhouette 0.049; separation is weak and
-the choice is not proof of an optimal regime count. The context table
+The binding matrix leaves out absolute shadow prices <= 1e-6 EUR/MW, which are
+numerical noise. The run chooses k=7 within 2-8, with silhouette 0.049; separation is
+weak and the choice is not proof of an optimal regime count. The context table
 does not impute missing values and its means have feature-specific coverage.
+
+Cluster 7 is the SwePol–Baltic Cable–Snitt 2 pattern (SwePol SE4→PL, Baltic Cable
+SE4→DE, Snitt 2 SE2→SE3). It covers 72.7% of winter 1 hours (Dec 2024–Feb 2025) and
+0.2% of winter 2 hours (Dec 2025–Feb 2026). Within the cluster the three bind 84%, 77%
+and 48% of the time; all three bind in the same hour in 25% of winter 1 hours.
