@@ -10,9 +10,8 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from mothods.common import load_binding
+from mothods.common import load_binding, weighted_median
 from mothods.frequent_itemsets.frequent_itemsets import MIN_SUPPORT, apriori
-from mothods.frequent_itemsets.threshold_sensitivity import weighted_median
 
 
 def alone_table(matrix, duration, columns):
