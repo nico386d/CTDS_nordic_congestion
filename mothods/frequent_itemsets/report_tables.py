@@ -58,11 +58,11 @@ def main():
 
     # data and settings
     hours = float(duration.sum())
-    add("market intervals", len(duration), "Sec. 2/3, C.1", "data/processed/intervals.csv")
+    add("market intervals", len(duration), "Sec. 2, C.1", "data/processed/intervals.csv")
     add("observed hours", hours, "C.1", "data/processed/intervals.csv (sum of duration_hours)")
     add("quarter-hour baskets", hours*4, "C.1", "observed hours x 4")
-    add("constraints (items)", int(counts.candidates_counted[counts['size'] == 1].iloc[0]), "Sec. 4, C.1", "apriori_counts.csv")
-    add("zone states", 2*len(cutoffs), "Sec. 4, C.1", "2 x number of zones in prices.csv")
+    add("constraints (items)", int(counts.candidates_counted[counts['size'] == 1].iloc[0]), "Sec. 3, C.1", "apriori_counts.csv")
+    add("zone states", 2*len(cutoffs), "Sec. 3, C.1", "2 x number of zones in prices.csv")
     add("minimum support in hours", 0.005*hours, "C.1", "0.005 x observed hours")
     # Table 3
     sizes = itemsets.groupby("size").agg(frequent=("itemset_id", "count"), cross_tso=("cross_tso", "sum"))
@@ -83,11 +83,11 @@ def main():
         {"row": "chance bound (pairs / 201)", "value": psum.loc["lift >= 2", "expected_by_chance"]}])
     t1.to_csv(OUT/"table1_alone_pairs.csv", index=False)
     for _, row in t1.iterrows():
-        add(row["row"], row["value"], "Table 1 / Sec. 4.1.1", "alone_share.csv, itemsets.csv, pair_null_summary.csv")
+        add(row["row"], row["value"], "Table 1 / Sec. 3.1.1", "alone_share.csv, itemsets.csv, pair_null_summary.csv")
     for key in ["candidates", "kept", "beats_null", "null_mean_kept", "null_sd_kept", "null_max_kept", "expected_by_chance_at_p",
                 "distinct_constraints_beating_null", "sign_agrees_beating_null", "beating_null_with_large_effect",
                 "sign_agrees_with_large_effect", "null_mean_kept_min_shift_7_days", "null_mean_kept_min_shift_90_days"]:
-        add(key, zsum[key], "Table 2, 5, 7, Sec. 4.1.2", "zone_state_summary.csv")
+        add(key, zsum[key], "Table 2, 5, 7, Sec. 3.1.2", "zone_state_summary.csv")
     add("null copies, fewest rules kept", int(nulls.min()), "Table 5", "zone_state_null_counts.csv")
     for label in psum.index:
         add(f"{label}: beat copies / chance bound", f"{int(psum.loc[label, 'beat_null'])} of {int(psum.loc[label, 'count'])} / "
@@ -115,7 +115,7 @@ def main():
     line = rules[rules.constraint.str.contains("Line 175") & rules.state.eq("SE3_high")].iloc[0]
     for key, value in [("support_pct", 100*line.support_rule), ("confidence", line.confidence), ("lift", line.lift),
                        ("effect_eur_mwh", line.effect_eur_mwh)]:
-        add(f"SVK Line 175 -> SE3 high, {key}", value, "Sec. 4.1.2", "zone_state_rules.csv")
+        add(f"SVK Line 175 -> SE3 high, {key}", value, "Sec. 3.1.2", "zone_state_rules.csv")
     # Table 8
     both = pairs[pairs.beats_null & (pairs.lift >= 2)].sort_values("lift", ascending=False)
     t8 = pd.DataFrame({"pair": both.constraint_a.map(short_name)+" + "+both.constraint_b.map(short_name),
