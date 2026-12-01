@@ -1,7 +1,7 @@
 """Builds the tables and numbers in report section 4 and appendix C from the CSV files the other scripts in this folder
 write, so that every figure in the report can be traced to code. Nothing is mined or tested again here. The script only
-reads, counts, filters and formats; the one exception is the zone cutoffs of table 6, which use the same function and
-quantile as zone_state_rules.py.
+reads, counts, filters and formats; the one exception is the zone cutoffs of table 6, which come from
+zone_state_rules.state_cutoffs().
 
 Run from the project root, after frequent_itemsets.py, pair_null.py, zone_state_rules.py, alone_share.py and
 support_sensitivity.py: python mothods/frequent_itemsets/report_tables.py
@@ -19,8 +19,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from mothods.common import DATA, load_binding
-from mothods.frequent_itemsets.null_tests import time_weighted_quantile
-from mothods.frequent_itemsets.zone_state_rules import STATE_QUANTILE, MIN_SUPPORT_ANTECEDENT
+from mothods.frequent_itemsets.zone_state_rules import MIN_SUPPORT_ANTECEDENT, state_cutoffs
 
 OUT = HERE/"report_tables"
 
@@ -41,11 +40,8 @@ def short_name(element_id):
 def zone_cutoffs():
     _, duration = load_binding()
     prices = pd.read_csv(DATA/"prices.csv", index_col="timestamp", parse_dates=["timestamp"])
-    relative = prices.sub(prices.mean(axis=1), axis=0)
-    weights = duration.to_numpy(float)
-    return duration, pd.DataFrame({
-        "low_if_at_most": {z: time_weighted_quantile(relative[z].to_numpy(), weights, STATE_QUANTILE) for z in relative},
-        "high_if_at_least": {z: time_weighted_quantile(relative[z].to_numpy(), weights, 1-STATE_QUANTILE) for z in relative}})
+    _, low, high = state_cutoffs(prices, duration)
+    return duration, pd.DataFrame({"low_if_at_most": low, "high_if_at_least": high})
 
 
 def main():
