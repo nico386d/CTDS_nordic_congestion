@@ -144,7 +144,7 @@ docs/                                 overview figure and the script that draws 
 mothods/common.py                     shared loading of the binding matrix and a weighted median
 mothods/run_methods.py                runs the four core Phase 1 methods
 mothods/<method>/                     script, output CSVs and PNGs, README
-methods/                              an earlier, separate Louvain notebook (week 7); not used by the rest of the project
+not used/                             the earlier week 7 Louvain notebook and its outputs; not used by the project
 tests/                                unit tests (python -m unittest discover -v, run from the root)
 ```
 
