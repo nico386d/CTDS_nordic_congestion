@@ -34,7 +34,7 @@ Question: What creates Nordic zonal price spreads, and can it be seen coming?
 - Physical binding means is_physical and |shadowPrice| > 1e-6 (BINDING_THRESHOLD in main.py). Price reconstruction uses all nonzero values.
 - Missing data stays missing. Never interpolate or fill with zero.
 - Raw downloads (data/jao, data/entsoe) are gitignored and not on this machine. Never commit data or credentials, and never print API tokens.
-- Python 3.12, dependencies in requirements.txt, virtual environment in .venv. Tests: python -m unittest discover -v. Add a small synthetic test for any new logic.
+- Python 3.12, dependencies in requirements.txt, virtual environment in .venv. Tests live in tests/ (command: python -m unittest discover -v, run from the repo root). Add a small synthetic test for any new logic.
 
 ## Anticipate phase rules (no leakage)
 - Prediction inputs must be known before the noon D-1 auction. Allowed:

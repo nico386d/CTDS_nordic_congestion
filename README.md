@@ -118,7 +118,7 @@ To redraw the overview figure: `python docs/make_pipeline.py`.
 
 ### Tests
 
-The tests use small synthetic data and do not need the raw files:
+The tests live in `tests/`. They use small synthetic data and do not need the raw files. Run them from the repository root:
 
 ```powershell
 python -m unittest discover -v
@@ -145,7 +145,7 @@ mothods/common.py                     shared loading of the binding matrix and a
 mothods/run_methods.py                runs the four core Phase 1 methods
 mothods/<method>/                     script, output CSVs and PNGs, README
 methods/                              an earlier, separate Louvain notebook (week 7); not used by the rest of the project
-test_*.py                             unit tests
+tests/                                unit tests (python -m unittest discover -v, run from the root)
 ```
 
 The folder name `mothods` is spelled that way on purpose.

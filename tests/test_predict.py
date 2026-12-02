@@ -10,7 +10,7 @@ from mothods.predict.predict import (MISSING, benjamini_hochberg, block_bootstra
                                      judge, month_baseline, most_frequent_element, prepare, verdict, verdict_v1, week_blocks,
                                      week_shuffle)
 
-INPUTS = Path(__file__).resolve().parent / "data/processed/inputs.csv"
+INPUTS = Path(__file__).resolve().parent.parent / "data/processed/inputs.csv"
 
 
 def real_csv(path):

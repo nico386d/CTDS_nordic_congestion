@@ -125,7 +125,7 @@ It reads one daily file at a time and loads only the columns it needs. It writes
 **`flowFb` is for step 8 only and must never be a model input.** It is the expected flow from the auction result, so
 using it to predict that auction would be leakage. RAM is published before the auction and can be used as a predictor.
 
-Re-running replaces these files. The CSVs fall under the existing Git LFS rule for `processed/*.csv`. `test_extract_ram.py`
+Re-running replaces these files. The CSVs fall under the existing Git LFS rule for `processed/*.csv`. `tests/test_extract_ram.py`
 checks the whole path on small synthetic files, including that element names match what `main.py` produces.
 
 ## Outputs
