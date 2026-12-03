@@ -35,12 +35,18 @@ LARGE_EFFECT = 3.  # EUR/MWh
 SEED = 42
 
 
-def zone_states(prices, duration, quantile=STATE_QUANTILE):
-    """True/False table with a '<zone>_high' and a '<zone>_low' column, one row per interval."""
+def state_cutoffs(prices, duration, quantile=STATE_QUANTILE):
+    """Each zone's price minus the 12-zone average, and its time-weighted low and high cutoffs (bottom and top quantile)."""
     relative = prices.sub(prices.mean(axis=1), axis=0)
     weights = duration.to_numpy(float)
     high = pd.Series({z: time_weighted_quantile(relative[z].to_numpy(), weights, 1-quantile) for z in relative})
     low = pd.Series({z: time_weighted_quantile(relative[z].to_numpy(), weights, quantile) for z in relative})
+    return relative, low, high
+
+
+def zone_states(prices, duration, quantile=STATE_QUANTILE):
+    """True/False table with a '<zone>_high' and a '<zone>_low' column, one row per interval."""
+    relative, low, high = state_cutoffs(prices, duration, quantile)
     return pd.concat([relative.ge(high, axis=1).add_suffix("_high"), relative.le(low, axis=1).add_suffix("_low")], axis=1)
 
 

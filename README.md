@@ -7,52 +7,52 @@ electricity market from 30 October 2024 to 30 September 2026 and asks:
 
 Since 30 October 2024 the Nordic market clears with flow-based market coupling. The day-ahead auction maximises welfare
 subject to limits on many grid elements (CNECs). When an element is binding it has a shadow price, and that price
-shows up in the zone prices through the PTDFs. This repository reconstructs the zone prices from the published shadow
-prices and PTDFs, finds out which elements bind together, and sets up the data for predicting expensive congestion
-before the auction.
+shows up in the zone prices through the PTDFs. The project rebuilds the zone prices from the published shadow prices
+and PTDFs, finds which elements bind together, and then tests whether expensive congestion can be predicted from
+information published before the auction.
 
 ![Project overview](docs/pipeline.png)
 
-## What is in here
+## Status
 
-**Phase 1, explain (done)**
+**Phase 1, explain: done.**
 
 | Step | Method | Folder |
 | --- | --- | --- |
-| Preprocessing | Clean JAO and ENTSO-E files into six tables | `main.py` |
+| Preprocessing | Clean the JAO and ENTSO-E files into the processed tables | `main.py` |
 | Price attribution | Rebuild each zone price from PTDF x shadow price and see which elements contribute | `mothods/price_decomposition` |
 | Frequent itemsets | Apriori on "which elements bind in the same interval", with chance tests | `mothods/frequent_itemsets` |
 | Communities | Louvain on the graph of frequent pairs, weighted by lift | `mothods/graph_clustering` |
 | Hour clustering | k-means on the share of each hour that each element binds | `mothods/clustering` |
+| Community prices | How much two Louvain groups add to the SE3-SE2 price difference, and how that changes | `mothods/community_prices` |
 
-**Phase 2, anticipate (in progress)**
+**Phase 2, anticipate: steps 4, 5 and 7 done. Step 7 was frozen on 24 November 2026.**
 
 | Step | What | Folder |
 | --- | --- | --- |
-| Answer key | Marks expensive congestion events per Louvain group | `mothods/answer_key` |
-| RAM extraction | Pulls remaining available margin (known before the auction) from the raw JAO files | `extract_ram.py` |
-| Model | Random forest with logistic regression and month-only baselines, fit on year 1 and tested on year 2 | not written yet |
+| 4. Answer key | Marks expensive congestion events per Louvain group | `mothods/answer_key` |
+| 5. Inputs | Forecasts, lagged reservoirs, RAM per element and calendar, all known before the auction | `extract_ram.py`, `mothods/inputs` |
+| 7. Model | Random forest, with logistic regression and a month-only model as baselines; fit on year 1, tested on year 2 | `mothods/predict` |
 
-The folder name `mothods` is spelled that way on purpose. Each method folder has its own README with the output
-columns, assumptions and limits.
+Logistic regression and the random forest are out-of-class methods. Each method folder has a README with its inputs,
+outputs and limits.
 
 ## Main results
 
 | Method | Result |
 | --- | --- |
-| Price decomposition | Median beta1 0.999997, median reconstruction RMSE 0.177 EUR/MWh |
+| Price reconstruction | PTDF x shadow price explains 96.6% of the price differences between zones (DK1 about 77%, every other zone above 99%); median RMSE 0.18 EUR/MWh |
 | Apriori, support >= 0.005, sizes 1-5 | 4,359 frequent sets (575 of size five) and 4,572 rules |
-| Louvain, pair lift >= 2 | 8 multi-element communities and 37 isolates, modularity 0.638 |
-| K-means, k = 2-8 tested | k = 7 chosen, silhouette 0.049, so the separation is weak |
+| Louvain, pair lift >= 2 | 8 groups of 15, 12, 11, 10, 9, 6, 4 and 3 elements plus 37 single elements, modularity 0.638 |
+| K-means, k = 2-8 tested | k = 7 chosen by the Davies-Bouldin index, silhouette 0.049, so the separation is weak |
+| Community prices | Community 2 gave EUR 26.51 of the EUR 38.88/MWh SE3-SE2 gap in Sep-Oct 2025; Community 4 fell from EUR 25.33 to 3.22/MWh between the two winters |
+| Prediction, week-shuffle chance test | 2 of 11 groups predictable (21, 42), 3 seasonal only (4, 5, 23), 6 not predictable; none of the multi-element groups is predictable |
 
-A physical element counts as binding when its absolute shadow price is above 1e-6 EUR/MW. Counting every tiny nonzero
-value inflated some baskets to 40-60 elements and gave an artificial two-group split, so with the cutoff the largest
-basket is 15 elements (`mothods/frequent_itemsets/threshold_sensitivity.csv` shows seven cutoffs). Price
-reconstruction does not use the cutoff and keeps every nonzero value.
-
-The k-means choice of 7 has the lowest Davies-Bouldin index in the tested range, not a proven number of regimes.
-Louvain communities do not mean all members bind at once, and the graph is not the physical grid. Read all of this as
-exploratory structure inferred from the market.
+A physical element counts as binding when its absolute shadow price is above 1e-6 EUR/MW. Without that cutoff, tiny
+numerical values put up to 66 elements in one interval; with it the largest is 15
+(`mothods/frequent_itemsets/threshold_sensitivity.csv`). Price reconstruction does not use the cutoff and keeps every
+nonzero value. Louvain communities are inferred from the market, not the physical grid, and members of a community need
+not bind at the same time.
 
 <table>
   <tr>
@@ -65,11 +65,10 @@ exploratory structure inferred from the market.
   </tr>
 </table>
 
-Expensive congestion events from the answer key, per month and group (shaded: the two winters):
-
-![Expensive congestion events per month](mothods/answer_key/events_by_month.png)
-
-More figures: [price attribution](mothods/price_decomposition/price_attribution.png),
+More figures: [answer key events per month](mothods/answer_key/events_by_month.png),
+[community prices](mothods/community_prices/results/community_activity_and_prices.png),
+[prediction ROC-AUC](mothods/predict/roc_auc.png),
+[price attribution](mothods/price_decomposition/price_attribution.png),
 [Apriori counts](mothods/frequent_itemsets/apriori_counts.png),
 [community sizes](mothods/graph_clustering/community_sizes.png),
 [k-means scores](mothods/clustering/cluster_scores.png),
@@ -78,105 +77,48 @@ More figures: [price attribution](mothods/price_decomposition/price_attribution.
 
 ## How to run it
 
-Python 3.12 is needed. From the repository root, in PowerShell:
-
-```powershell
-python -m venv .venv
-```
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-On macOS or Linux, activate with `source .venv/bin/activate` instead.
-
-### Get the data
-
-The six processed tables in `data/processed/` are stored with [Git LFS](https://git-lfs.com/). If the files are small
-text pointers after cloning, fetch the real content:
+Python 3.12 and [Git LFS](https://git-lfs.com/) are needed. From the repository root, in PowerShell:
 
 ```powershell
 git lfs install
-```
-
-```powershell
 git lfs pull
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-The raw JAO and ENTSO-E downloads are not in the repository and the code does not download them. You only need them to
-repeat the preprocessing or to run `extract_ram.py`; the layout is described in [data/README.md](data/README.md).
+On macOS or Linux, activate with `source .venv/bin/activate` instead. `git lfs pull` fetches the processed CSVs; without
+it they are small text pointers.
 
-### Preprocessing (needs the raw data)
+### The walkthrough notebook
 
 ```powershell
-python main.py
+jupyter lab nordic_congestion_walkthrough.ipynb
 ```
 
-This writes `jao.csv`, `intervals.csv`, `daily_coverage.csv`, `binding_matrix.csv`, `prices.csv` and `environment.csv`
-to `data/processed/`. Timestamps are UTC. Intervals are hourly until autumn 2025 and quarter-hourly after, so every
-method weights by `duration_hours` and each hour counts equally. Missing values stay missing.
+The notebook goes through every method on the processed data and ends by comparing each number with the report. With
+`RECOMPUTE = False` (the default, set in its first code cell) it loads the saved results of the slow steps and runs in
+about a minute. With `RECOMPUTE = True` it redoes those steps in a temporary folder and compares them with the saved
+files, which takes about 1.5 minutes more. It never writes into `mothods/`, and it never runs `predict.py`.
 
-### Phase 1 methods (processed CSVs are enough)
+### Re-running a method
 
-Run all four core methods in order:
+Each script writes its CSVs and PNGs next to itself and replaces the old ones. The commands, inputs and run times are in
+the method READMEs. The Phase 1 core runs in order with:
 
 ```powershell
 python mothods/run_methods.py
 ```
 
-Or one at a time. The Louvain step reads the Apriori output, so run itemsets first:
+Raw JAO and ENTSO-E files are only needed to redo the preprocessing (`python main.py`) or the RAM extraction
+(`python extract_ram.py`). [data/README.md](data/README.md) describes the raw layout, and
+[data/processed/README.md](data/processed/README.md) lists every processed file and which script writes it.
 
-```powershell
-python mothods/price_decomposition/price_decomposition.py
-python mothods/frequent_itemsets/frequent_itemsets.py
-python mothods/graph_clustering/graph_clustering.py
-python mothods/clustering/clustering.py
-```
-
-Extra scripts for the frequent itemsets (chance tests and sensitivity checks):
-
-```powershell
-python mothods/frequent_itemsets/threshold_sensitivity.py
-python mothods/frequent_itemsets/pair_null.py
-python mothods/frequent_itemsets/zone_state_rules.py
-python mothods/frequent_itemsets/alone_share.py
-python mothods/frequent_itemsets/support_sensitivity.py
-```
-
-Each script saves its CSVs and PNGs next to itself. Re-running replaces them. To redraw the k-means figures without
-refitting:
-
-```powershell
-python mothods/clustering/figures.py
-```
-
-### Phase 2 (anticipate)
-
-```powershell
-python mothods/answer_key/answer_key.py
-```
-
-```powershell
-python extract_ram.py
-```
-
-The answer key needs the Louvain output from `mothods/graph_clustering/nodes.csv`. `extract_ram.py` needs the raw JAO
-files and writes `ram.csv`, `fmax.csv` and `jao_extra.csv` to `data/processed/`. See
-[data/README.md](data/README.md) for what it needs.
-
-To redraw the overview figure at the top of this page:
-
-```powershell
-python docs/make_pipeline.py
-```
+To redraw the overview figure: `python docs/make_pipeline.py`.
 
 ### Tests
 
-The tests use small synthetic data and do not need the raw files:
+The tests live in `tests/`. They use small synthetic data and do not need the raw files. Run them from the repository root:
 
 ```powershell
 python -m unittest discover -v
@@ -185,20 +127,25 @@ python -m unittest discover -v
 ## Rules for the prediction step
 
 Anything used to predict an event must be known before the noon auction on the day before. Allowed: day-ahead load,
-wind and solar forecasts for the 12 Nordic zones, reservoir levels, RAM per element, and hour and weekday. Never
-allowed: shadow prices, expected flows from the auction result, any day-ahead price, or actual load, wind and solar.
-The ENTSO-E wind and solar forecast deadline is 18:00 Brussels time, after the auction, so it is a proxy. Scalers and
-thresholds are fitted on year 1 only.
+wind and solar forecasts for the 12 Nordic zones (not Germany or Poland), reservoir levels lagged to when they were
+published, RAM per element, and hour and weekday. Never allowed: shadow prices, expected flows from the auction result
+(Flow_FB), any day-ahead price, or actual load, wind and solar. The ENTSO-E wind and solar forecast deadline is 18:00
+Brussels time, after the auction, so those forecasts are a proxy. Scalers and thresholds are fitted on year 1 only.
 
 ## Layout
 
 ```text
-main.py                     preprocessing, raw data -> data/processed
-extract_ram.py              RAM, Fmax and extra PTDFs from the raw JAO files
-data/                       data README and processed CSVs (Git LFS)
-docs/                       overview figure and the script that draws it
-mothods/common.py           shared loading of the binding matrix
-mothods/run_methods.py      runs the four Phase 1 methods
-mothods/<method>/           script, output CSVs and PNGs, README
-test_*.py                   unit tests
+nordic_congestion_walkthrough.ipynb   walkthrough of every method, checked against the report
+main.py                               preprocessing, raw data -> data/processed
+extract_ram.py                        RAM, Fmax and extra PTDFs from the raw JAO files
+update_entsoe_jao.py                  downloads day-ahead forecasts and exports JAO RAM records (needs an ENTSO-E key in .env)
+data/                                 raw data layout (README) and processed CSVs (Git LFS)
+docs/                                 overview figure and the script that draws it
+mothods/common.py                     shared loading of the binding matrix and a weighted median
+mothods/run_methods.py                runs the four core Phase 1 methods
+mothods/<method>/                     script, output CSVs and PNGs, README
+not used/                             the earlier week 7 Louvain notebook and its outputs; not used by the project
+tests/                                unit tests (python -m unittest discover -v, run from the root)
 ```
+
+The folder name `mothods` is spelled that way on purpose.

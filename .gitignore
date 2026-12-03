@@ -28,3 +28,9 @@ Thumbs.db
 
 # Local notes, kept out of GitHub
 report_notes.md
+
+# Matplotlib font cache
+.matplotlib_cache/
+
+# Local scratch output (extract_ram.py writes its report here)
+scratch/

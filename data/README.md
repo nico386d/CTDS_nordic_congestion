@@ -1,8 +1,8 @@
 # Local data inputs
 
-Raw downloads are excluded by `.gitignore`. The six `processed/*.csv` files are
-included via Git LFS, so clustering and figures can run after `git lfs pull`.
-To rerun preprocessing, keep this raw input layout beneath the repository's
+Raw downloads are excluded by `.gitignore` and are not needed to run the methods or the walkthrough notebook: the
+processed CSVs come with the repository through Git LFS (`git lfs pull`). They are listed in
+[processed/README.md](processed/README.md). To rerun preprocessing, keep this raw input layout beneath the repository's
 `data/` folder before running `python main.py`:
 
 ```text
@@ -58,10 +58,25 @@ permitted and produce missing values. Reservoir files contain one numeric stored
 energy series for Norway and Sweden; include the final weekly observation before
 2024-10-30 so the first analysis days can be aligned.
 
-This repository does not contain the downloader or credentials. A fresh clone can
-view the included clustering results and run tests without raw inputs.
-Clustering and figures use the processed CSVs downloaded through Git LFS;
-reprocessing requires the raw input files listed above.
+The repository has no downloader for these files and no credentials. `update_entsoe_jao.py` downloads only the
+forecasts and RAM records described in the next section.
+
+## Anticipate-phase inputs (`update_entsoe_jao.py`)
+
+`update_entsoe_jao.py` downloads the day-ahead forecasts and exports the JAO RAM records. Its outputs go to these paths:
+
+- `data/entsoe/load_forecast/{zone}.csv`: day-ahead total load forecast in MW.
+- `data/entsoe/wind_solar_forecast/{zone}.csv`: day-ahead solar, offshore wind and onshore wind forecasts in MW.
+- `data/jao/branch_ram.csv`: all JAO BRANCH records with RAM (MW) and shadow price, including non-binding rows.
+
+Each forecast folder holds one CSV for each of the 12 Nordic zones. The data cover 30 October 2024 to 30 September
+2026, and timestamps are UTC. Only the final zone CSVs are needed for analysis, not the `_chunks` download cache.
+
+**Gaps:** the forecasts mix hourly and 15-minute data. Swedish load is missing 24 hours, Swedish wind/solar 144 hours
+and Danish wind/solar 66 to 72 hours. Some wind/solar cells are blank, especially NO2 offshore wind. JAO RAM values
+are present, but many shadow-price and substation-name cells are blank. A blank shadow price is not a measured zero.
+
+These folders are ignored by Git, so copy the CSVs separately. `branch_ram.csv` is about 6.4 GiB.
 
 ## How to run `extract_ram.py`
 
@@ -110,12 +125,11 @@ It reads one daily file at a time and loads only the columns it needs. It writes
 **`flowFb` is for step 8 only and must never be a model input.** It is the expected flow from the auction result, so
 using it to predict that auction would be leakage. RAM is published before the auction and can be used as a predictor.
 
-Re-running replaces these files. The CSVs fall under the existing Git LFS rule for `processed/*.csv`. `test_extract_ram.py`
+Re-running replaces these files. The CSVs fall under the existing Git LFS rule for `processed/*.csv`. `tests/test_extract_ram.py`
 checks the whole path on small synthetic files, including that element names match what `main.py` produces.
 
 ## Outputs
 
-`main.py` creates `processed/` and its six CSV tables. These are shared using
-Git LFS; local reruns replace their contents and may appear as Git changes.
-The root README explains their purpose and missing-value policies. Use the same
-source inputs and pinned dependencies when reproducing the example results.
+`main.py` writes six CSVs to `processed/`. Five are in the repository; `daily_coverage.csv` is not committed. Every
+processed file, with its producer and columns, is listed in [processed/README.md](processed/README.md). Reruns replace
+the files and show up as Git changes.

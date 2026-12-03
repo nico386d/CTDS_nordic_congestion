@@ -10,7 +10,8 @@ import pandas as pd
 from sklearn.decomposition import PCA
 from threadpoolctl import threadpool_limits
 
-from clustering import HERE, DATA, hourly_patterns
+from clustering import HERE, hourly_patterns
+from mothods.common import load_binding  # importable because clustering adds the repository root to sys.path
 
 
 def save(fig, name):
@@ -22,9 +23,8 @@ def save(fig, name):
 def make_figures():
     scores = pd.read_csv(HERE / "scores.csv")
     clusters = pd.read_csv(HERE / "clusters.csv", index_col="timestamp", parse_dates=["timestamp"])
-    matrix = pd.read_csv(DATA / "binding_matrix.csv", index_col="timestamp", parse_dates=["timestamp"])
-    intervals = pd.read_csv(DATA / "intervals.csv", index_col="timestamp", parse_dates=["timestamp"])
-    patterns = hourly_patterns(matrix, intervals.duration_hours)
+    matrix, duration = load_binding()
+    patterns = hourly_patterns(matrix, duration)
     patterns = patterns.loc[:, patterns.nunique().gt(1)]
     if not clusters.index.equals(patterns.index):
         raise ValueError("Saved clusters and current binding data have different timestamps")

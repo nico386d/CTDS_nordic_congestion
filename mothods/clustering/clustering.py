@@ -1,5 +1,6 @@
 """Cluster hourly congestion patterns. Run from the project: python mothods/clustering/clustering.py"""
 from pathlib import Path
+import sys
 
 import pandas as pd
 from sklearn.cluster import KMeans
@@ -7,7 +8,8 @@ from sklearn.metrics import davies_bouldin_score, silhouette_score
 from threadpoolctl import threadpool_limits
 
 HERE = Path(__file__).resolve().parent
-DATA = HERE.parents[1] / "data/processed"
+sys.path.insert(0, str(HERE.parents[1]))
+from mothods.common import DATA, load_binding
 
 
 def hourly_patterns(matrix, duration):
@@ -33,11 +35,8 @@ def save_context(assignments):
 
 
 def main():
-    matrix = pd.read_csv(DATA / "binding_matrix.csv", index_col="timestamp", parse_dates=["timestamp"])
-    intervals = pd.read_csv(DATA / "intervals.csv", index_col="timestamp", parse_dates=["timestamp"])
-    if not matrix.dtypes.eq(bool).all():
-        raise ValueError("Expected True/False binding columns")
-    patterns = hourly_patterns(matrix, intervals.duration_hours)
+    matrix, duration = load_binding()  # also checks True/False columns and matching timestamps
+    patterns = hourly_patterns(matrix, duration)
     # features already 0-1; no scaling, so rare elements aren't blown up
     counts = patterns.sum(axis=1)
     patterns = patterns.loc[:, patterns.nunique().gt(1)]
@@ -72,7 +71,7 @@ def main():
                         "top_elements": "; ".join(f"{name} ({value:.0%})" for name, value in top.items())})
     pd.DataFrame(summary).to_csv(HERE / "summary.csv", index=False)
     print(f"Selected {len(summary)} clusters for {len(patterns):,} hours; results in {HERE}", flush=True)
-    from figures import make_figures
+    from figures import make_figures  # imported here: figures.py imports this module, so a top-level import would be circular
     make_figures()
 
 

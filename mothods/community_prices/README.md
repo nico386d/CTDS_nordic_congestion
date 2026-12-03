@@ -24,8 +24,7 @@ If inputs change, review the community membership and findings before updating
 
 Optional paths: `--data-dir PATH` and `--output-dir PATH`. The script writes only
 to the output directory (default: `results/`) and leaves the inputs unchanged.
-It uses pandas, NumPy and Matplotlib from the existing requirements; Python 3.12
-is the project's documented environment.
+It takes about 10 seconds.
 
 ## What the script calculates
 
@@ -78,7 +77,7 @@ was selected after exploring the data; it is not a test of recurring seasonality
 
 ## Sources and interpretation limits
 
-The main data and Louvain assignments are already in this branch. The compact
+The main data and Louvain assignments are in the repository. The compact
 `inputs/snitt2_winter_source.csv.gz` preserves 10,800 original observations from
 the team's JAO `branch_ram.csv` extract, including zero shadow prices. It avoids
 requiring the earlier multi-gigabyte archive or private local pickle files.

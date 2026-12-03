@@ -8,15 +8,9 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from mothods.common import DATA
+from mothods.common import DATA, weighted_median
 
 CUTOFFS = [0., 1e-6, .01, .1, 1., 5., 10.]
-
-
-def weighted_median(values, weights):
-    order = np.argsort(values, kind="stable")
-    cumulative = np.cumsum(weights[order])
-    return values[order][np.searchsorted(cumulative, cumulative[-1] / 2)]
 
 
 def sensitivity_table(jao, duration, cutoffs=CUTOFFS):

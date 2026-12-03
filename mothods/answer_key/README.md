@@ -205,3 +205,9 @@ h. Step 7 labels: events_y1.csv has 16,824 rows, duplicates 0, matches timeline 
    group 21: year 1 2 of 121, year 2 0 of 150; both years 0.7%
    group 22: year 1 93 of 103, year 2 79 of 79; both years 94.5%
 ```
+
+## Note added by hand (not generated; re-running the script removes it)
+
+Step 7 is done and frozen; see `../predict/README.md`. The RAM test announced above is there (capacity-cut hours and the
+RAM timing spot check), with year 1 and year 2 base rates and ROC-AUC per group. Its event counts leave out
+capacity-cut hours, so they can be lower than the market event hours here; that README lists the differences.

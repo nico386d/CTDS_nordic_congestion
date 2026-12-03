@@ -15,7 +15,7 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 from main import BINDING_THRESHOLD, DATA, END, OUTPUT, ROOT, START, ZONES, fix_encoding, physical_rows
-from mothods.frequent_itemsets.threshold_sensitivity import weighted_median
+from mothods.common import weighted_median
 
 RAW_DIR = DATA / "jao/shadow_price"
 KEYS = DATA / "jao/declassification.zip"

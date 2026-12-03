@@ -94,7 +94,7 @@ def build_binding_matrix(jao, timeline, threshold=BINDING_THRESHOLD):
 
 
 def daily_coverage(intervals):
-    """One row per interval, zero-binding ones included."""
+    """One row per UTC day: interval count, first and last timestamp, median binding elements (zero-binding intervals included)."""
     daily = intervals.reset_index()
     dates = daily.timestamp.dt.strftime("%Y-%m-%d").rename("source_date")
     return daily.groupby(dates).agg(

@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
@@ -15,6 +16,9 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
+from main import BINDING_THRESHOLD
+
 GROUPS = (2, 4)
 SNITT = "SVK|Svk_Snitt_2(SE2>SE3)"
 PERIODS = {
@@ -73,7 +77,7 @@ def analyze(data, out):
     manifest, members, duration, binding, prices, jao = load_inputs(data)
     names = members.element_id.tolist()
     # A member binds if any of its physical constraint rows passes the cutoff.
-    active = jao[jao.is_physical & jao.shadowPrice.abs().gt(1e-6)]
+    active = jao[jao.is_physical & jao.shadowPrice.abs().gt(BINDING_THRESHOLD)]
     rebuilt = pd.crosstab(active.timestamp, active.element_id).gt(0)
     rebuilt = rebuilt.reindex(index=duration.index, columns=names, fill_value=False)
     pd.testing.assert_frame_equal(rebuilt, binding[names], check_names=False)
@@ -136,7 +140,7 @@ def analyze(data, out):
         weights = duration[window(duration.index, start, end)]
         raw = source.loc[window(source.index, start, end)]
         assert raw.index.equals(weights.index) and raw.shadowPrice.notna().all()
-        active = raw.shadowPrice.abs().gt(1e-6)
+        active = raw.shadowPrice.abs().gt(BINDING_THRESHOLD)
         np.testing.assert_array_equal(active, binding.loc[weights.index, SNITT])
         env = environment.loc[window(environment.index, start, end),
                               ["wind_SE1", "wind_SE2", "load_SE1", "load_SE2"]]
